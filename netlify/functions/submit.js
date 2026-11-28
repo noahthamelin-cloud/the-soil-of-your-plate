@@ -1,5 +1,5 @@
 // Receives a finished assessment from the page and stores it in this site's Netlify Blobs store.
-// No external setup. Env var: COACH_SLUG (must match coach.slug in config.js). Name and email required; phone optional.
+// No external setup. Env var: COACH_SLUG (must match coach.slug in config.js). Name required plus at least one way to reach her (Instagram first; phone and email optional).
 const { getStore, connectLambda } = require("@netlify/blobs");
 const crypto = require("crypto");
 const json = (status, body) => ({ statusCode: status, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -15,7 +15,8 @@ exports.handler = async (event) => {
   if (p.coach !== COACH_SLUG) return json(403, { error: "Wrong coach" });
   const lead = p.lead || {};
   if (!lead.name || !String(lead.name).trim()) return json(400, { error: "Name is required" });
-  if (!lead.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(lead.email).trim())) return json(400, { error: "A valid email is required" });
+  if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(lead.email).trim())) return json(400, { error: "That email doesn't look right" });
+  if (!lead.instagram && !lead.whatsapp && !lead.email) return json(400, { error: "Instagram is required" });
 
   const created_at = new Date().toISOString();
   const id = `${created_at.replace(/[-:.TZ]/g, "")}-${crypto.randomUUID().slice(0, 8)}`;   // sorts by time
@@ -43,7 +44,7 @@ exports.handler = async (event) => {
   };
 
   try {
-    const store = getStore("leads");
+    const store = getStore("leads");   // default consistency: classic functions cannot do strong reads
     await store.setJSON(id, row);
   } catch (e) { return json(502, { error: "Could not save the lead", detail: String(e.message || e) }); }
   return json(200, { ok: true, id });

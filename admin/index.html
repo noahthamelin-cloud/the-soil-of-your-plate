@@ -101,6 +101,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .tabs{display:flex;gap:6px;margin:18px 0 4px}.tab{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:20px;padding:8px 18px;font:inherit;cursor:pointer}.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fh{font-family:var(--serif);font-style:italic;font-weight:400;font-size:26px;margin:26px 0 10px}
 .chip.warn{background:#F6E3D6;color:#8A4A2B;border-color:#E9C6AF}
+.reach{margin:10px 0 0;font-size:14px;color:var(--muted)}.reach b{color:var(--ink);font-weight:500}
 .journey{display:grid;gap:6px;margin:6px 0 0;font-size:14px}.journey span{color:var(--muted)}.journey span.done{color:var(--ink)}.journey small{color:var(--muted);margin-left:4px}
 .fmsg{background:var(--sand,#F3EDE3);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin:6px 0 10px;white-space:pre-wrap}
 .controls input[type=date]{min-width:0}
@@ -119,18 +120,24 @@ let session = null, data = { coach:null, leads:[] }, view = { q:"", assessment:"
 /* Click-through tracking (mark function) started with the Nov 27 update. Older leads have no click record. */
 const TRACK_FROM = "2026-11-27T13:00:00Z";
 const SOIL_KEY = { "The path":"path", "Rocky ground":"rocky", "Thorns":"thorns", "Good soil":"good" };
-/* Follow-up messages for women who finished the quiz but didn't click through. Kayla's voice. {name} is replaced. */
+/* Follow-up messages for women who finished the quiz but didn't reach checkout. Written as Kayla, personally. No quiz labels. {name} is replaced. */
 const FOLLOW = {
-  path: "Hey {name}! Thank you for taking my soil quiz \ud83e\udd0d Your result was the path, which honestly just means nobody ever showed you how food and faith connect. That\u2019s exactly why I built the 40-Day Family Table. We start January 1 and I\u2019d love to have you. Can I send you the details?",
-  rocky: "Hey {name}! Thank you for taking my soil quiz \ud83e\udd0d Your result was rocky ground. You\u2019re doing so much right, it just doesn\u2019t hold when life gets busy. The 40-Day Family Table gives you a weekly plan, a prep day and other families walking it with you. Want me to send you the details?",
-  thorns: "Hey {name}! Thank you for taking my soil quiz \ud83e\udd0d Your result was thorns, which means you really want this but life keeps crowding it out. The 40-Day Family Table hands you the meal plans, grocery lists and prep day so you can just follow along. Want me to send you the details?",
-  good: "Hey {name}! Thank you for taking my soil quiz \ud83e\udd0d Your result was good soil, you\u2019ve built real habits! The next step is bringing your family with you, and that\u2019s exactly what the 40-Day Family Table does. Want me to send you the details?"
+  rocky: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for taking my quiz. You said you start strong and then life knocks you off track, and I just want you to know you\u2019re not alone in that. I hear it every single day. Can I ask what usually throws you off? A busy week, cravings, or feeling like you\u2019re doing it on your own?",
+  thorns: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for taking my quiz. You mentioned time, money and a picky family get in the way, and honestly that\u2019s most of the moms I talk to. What\u2019s the hardest part for you right now, dinner time or the grocery store?",
+  path: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for taking my quiz. It sounds like food and faith haven\u2019t really been connected for you yet, and that\u2019s honestly such a beautiful place to start from. What made you curious to take it?",
+  good: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for taking my quiz. You\u2019ve clearly already built some great habits! Is your family on board with how you eat, or does it feel like you\u2019re doing it on your own?"
 };
+/* Send once she replies. Goes straight to the price section. */
+const SECOND = "That makes so much sense. This is exactly why I built the 40-Day Family Table. It starts January 1 and I\u2019d love to have your family in it. Here\u2019s everything: quiz.kaylabundy.com/family-table#join";
 const followText = l => (FOLLOW[l.pattern] || FOLLOW[SOIL_KEY[l.pattern_label]] || FOLLOW.rocky).replace("{name}", String(l.name||"").trim().split(" ")[0] || "love");
 const ev = l => l.events || {};
 const tracked = l => l.created_at >= TRACK_FROM;
 const stage = l => ev(l).paid ? "paid" : ev(l).checkout_click ? "checkout" : tracked(l) ? "follow" : "";
 const STAGE = { paid:["Paid","gold"], checkout:["Reached checkout","gold"], clicked:["Went to the 40 days",""], follow:["Follow up","warn"] };
+/* Sales page sections in page order, for "Furthest she read". Must match the list in family-table/index.html. */
+const SECTIONS = ["Her result", "The video", "Food photos", "Does this sound like your kitchen", "Testimonials", "What it\u2019s costing her", "Why 40 days", "What\u2019s inside", "Bonuses", "Price", "Kayla\u2019s story", "FAQ", "Final close", "Free guide at the bottom"];
+const furthest = l => l.furthest && l.furthest.i ? SECTIONS[l.furthest.i - 1] || "" : "";
+const sms = (n, t) => "sms:" + String(n||"").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(t);
 const dayStr = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0"); };
 function inRange(iso){
   if (view.range === "all") return true;
@@ -260,6 +267,7 @@ function renderApp(){
       <div class="stat"><b>${data.leads.filter(l => inRange(l.created_at)).length}</b><span>Leads in this range</span></div>
       <div class="stat"><b>${(() => { const t = data.leads.filter(l => inRange(l.created_at) && tracked(l)); const c = t.filter(l => stage(l) !== "follow").length; return t.length ? Math.round(c/t.length*100) + "%" : "\u2013"; })()}</b><span>Reached checkout</span></div>
       <div class="stat"><b>${data.leads.filter(l => inRange(l.created_at) && stage(l) === "follow").length}</b><span>Need a follow-up</span></div>
+      <div class="stat"><b>${data.leads.filter(l => inRange(l.created_at) && ev(l).dm_click).length}</b><span>Tapped DM me TABLE</span></div>
       <div class="stat"><b>${newCount}</b><span>New since your last visit</span></div>
     </div>
     <div class="controls">
@@ -340,9 +348,12 @@ function openLead(id){
         <button class="btn sm del" id="dellead">Delete lead</button>
       </div>
     </section>
-    <section><h3>Where she got to</h3><p class="journey">${tracked(l) ? [["results_click","Went to the 40 days"],["checkout_click","Reached checkout"],["paid","Paid"]].map(([k,t]) => `<span class="${ev(l)[k] ? "done" : ""}">${ev(l)[k] ? "\u2713" : "\u2013"} ${t}${ev(l)[k] ? ` <small>${fmt(ev(l)[k])}</small>` : ""}</span>`).join("") : "<span>Before click tracking started (Nov 27).</span>"}</p>
+    <section><h3>Where she got to</h3><p class="journey">${tracked(l) ? [["results_click","Went to the 40 days"],["vsl_play","Played the video"],["dm_click","Tapped DM me TABLE"],["checkout_click","Reached checkout"],["paid","Paid"]].map(([k,t]) => `<span class="${ev(l)[k] ? "done" : ""}">${ev(l)[k] ? "\u2713" : "\u2013"} ${t}${ev(l)[k] ? ` <small>${fmt(ev(l)[k])}</small>` : ""}</span>`).join("") : "<span>Before click tracking started (Nov 27).</span>"}</p>
+      ${tracked(l) && !ev(l).paid ? `<p class="reach">Furthest she read: <b>${esc(furthest(l) || "No scroll data yet")}</b>${furthest(l) ? ` <small>(${l.furthest.i} of ${SECTIONS.length})</small>` : ""}</p>` : ""}
       ${stage(l) === "follow" || !tracked(l) ? `<h3 style="margin-top:14px">Follow-up message</h3><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
-      <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">Send on WhatsApp</a>` : ""}${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Open her Instagram DM</a>` : ""}</div>` : ""}
+      <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Open her Instagram DM</a>` : ""}${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, followText(l))}">Text her</a><a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div>
+      <h3 style="margin-top:14px">When she replies, send this</h3><p class="fmsg" id="fmsg2">${esc(SECOND)}</p>
+      <div class="acts"><button class="btn sm" id="copyf2">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, SECOND)}">Text her</a>` : ""}</div>` : ""}
     </section>
     ${scores.length ? `<section><h3>Scores</h3>${scores.map(([k,v]) => `<div class="meter"><div class="row"><b>${esc(k)}</b><span>${v}/100</span></div><div class="track ${v<40?"low":""}"><i style="width:${Math.max(v,3)}%"></i></div></div>`).join("")}</section>` : ""}
     ${(l.actions||[]).length ? `<section><h3>Steps she was given this week</h3><ol class="todo">${l.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ol></section>` : ""}
@@ -351,6 +362,7 @@ function openLead(id){
   document.getElementById("close").onclick = () => sheet.classList.remove("on");
   sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove("on"); };
   const cf = document.getElementById("copyf"); if (cf) cf.onclick = async () => { try { await navigator.clipboard.writeText(followText(l)); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
+  const cf2 = document.getElementById("copyf2"); if (cf2) cf2.onclick = async () => { try { await navigator.clipboard.writeText(SECOND); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
   /* delete: first tap arms it, second tap within 5 seconds deletes */
   const dl = document.getElementById("dellead"); let armed = 0;
   dl.onclick = async () => {
@@ -373,11 +385,11 @@ function exportCsv(){
   const dims = [...new Set(rows.flatMap(l => Object.keys(l.scores||{})))];
   const maxQ = Math.max(...rows.map(l => (l.answers||[]).length));
   const extras = [...new Set(rows.flatMap(l => Object.keys(l.lead_extra||{})))];
-  const head = ["date","assessment","name","phone","email","instagram","source",...extras,"track","profile","went_to_40_days","reached_checkout","paid","overall","lowest",...dims, ...Array.from({length:maxQ},(_,i)=>`q${i+1}`)];
+  const head = ["date","assessment","name","phone","email","instagram","source",...extras,"track","profile","went_to_40_days","played_video","furthest_read","tapped_dm","reached_checkout","paid","overall","lowest",...dims, ...Array.from({length:maxQ},(_,i)=>`q${i+1}`)];
   const cell = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
   const lines = [head.map(cell).join(",")].concat(rows.map(l => {
     const ans = (l.answers||[]).map(a => a.answer && typeof a.answer === "object" ? Object.entries(a.answer).map(([k,n])=>`${k}=${n}`).join("; ") : a.answer);
-    return [l.created_at, l.assessment_title||l.assessment_id, l.name, l.whatsapp, l.email, l.instagram, l.source, ...extras.map(k => (l.lead_extra||{})[k] ?? ""), l.branch, l.pattern_label||l.pattern, ev(l).results_click||"", ev(l).checkout_click||"", ev(l).paid||"", l.overall, l.lowest, ...dims.map(d => (l.scores||{})[d] ?? ""), ...ans].map(cell).join(",");
+    return [l.created_at, l.assessment_title||l.assessment_id, l.name, l.whatsapp, l.email, l.instagram, l.source, ...extras.map(k => (l.lead_extra||{})[k] ?? ""), l.branch, l.pattern_label||l.pattern, ev(l).results_click||"", ev(l).vsl_play||"", furthest(l), ev(l).dm_click||"", ev(l).checkout_click||"", ev(l).paid||"", l.overall, l.lowest, ...dims.map(d => (l.scores||{})[d] ?? ""), ...ans].map(cell).join(",");
   }));
   const blob = new Blob(["\ufeff" + lines.join("\n")], { type:"text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${data.coach.slug}-leads-${new Date().toISOString().slice(0,10)}.csv`; a.click();

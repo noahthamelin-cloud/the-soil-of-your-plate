@@ -81,6 +81,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .gate h2{font-family:var(--serif); font-style:italic; font-weight:400; font-size:clamp(32px,9vw,44px); line-height:1.08; margin:0 0 10px}
 .gate .body{color:var(--muted); margin:0 0 26px}
 .field{margin-bottom:16px}
+.fgroup{margin:26px 0 12px; font-family:var(--serif); font-style:italic; font-size:20px; color:var(--espresso)}
 .field label{display:block; font-size:14px; font-weight:400; color:var(--muted); margin-bottom:6px}
 .field label small{color:var(--gold)}
 .field .in{display:flex; align-items:center; background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:0 16px; min-height:54px}
@@ -644,14 +645,14 @@ function renderGate(){
     <h2>${esc(G.heading)}</h2>
     <p class="body">${esc(G.body)}</p>
     <form id="gate" novalidate>
-      ${G.fields.map(f => `
+      ${G.fields.map(f => `${f.group ? `<p class="fgroup">${esc(f.group)}</p>` : ""}
       <div class="field" data-key="${f.key}">
         <label for="f-${f.key}">${esc(f.label)} ${f.required ? "" : "<small>optional</small>"}</label>
         <div class="in">${f.prefix ? `<span>${esc(f.prefix)}</span>` : ""}${f.type === "select"
           ? `<select id="f-${f.key}" name="${f.key}"><option value="">Choose one</option>${(f.options||[]).map(o => `<option ${L[f.key]===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`
           : `<input id="f-${f.key}" name="${f.key}" type="${f.type||"text"}" inputmode="${f.type==="tel"?"tel":f.type==="email"?"email":"text"}" autocomplete="${f.autocomplete||"on"}" value="${esc(L[f.key]||"")}" ${f.required?"required":""}>`}</div>
         ${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}
-        <p class="err">${f.type==="email" ? "That email doesn\u2019t look right." : f.type==="tel" ? "Add your number with the country code." : "This one is needed."}</p>
+        <p class="err">${f.type==="email" ? "That email doesn\u2019t look right." : f.type==="tel" ? "Add your number with the country code." : f.key==="instagram" ? "Add your Instagram so I can find you." : "This one is needed."}</p>
       </div>`).join("")}
       <p class="consent">${esc(G.consent)} <a href="/terms/" target="_blank" rel="noopener">Terms &amp; Privacy</a></p>
       <button class="btn" type="submit" id="go">${esc(G.button)}</button>
@@ -665,7 +666,7 @@ function renderGate(){
     const data = {}; let ok = true;
     G.fields.forEach(f => {
       const el = document.getElementById("f-"+f.key), wrap = el.closest(".field");
-      let v = el.value.trim(); if (f.key === "instagram") v = v.replace(/^@/,"");
+      let v = el.value.trim(); if (f.key === "instagram") v = v.replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[/?].*$/,"").replace(/^@+/,"").replace(/\s+/g,"");
       let bad = f.required && !v;
       if (v && f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) bad = true;
       if (v && f.type === "tel" && v.replace(/\D/g,"").length < 7) bad = true;

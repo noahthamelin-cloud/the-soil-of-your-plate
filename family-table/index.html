@@ -53,7 +53,7 @@ window.SALES = {
            url: "https://buy.stripe.com/00w7sK0TD9Xv5BK04u9AA06", promo: "EARLYACCESS", planUrl: "https://buy.stripe.com/aFa3cu8m55Hf4xG7wW9AA08", plan: "3 payments of $119, every 2 weeks", bonus: "ebook" },
   closed: { title: "Doors are closed for the January group.",
             body: "Message me the word TABLE on Instagram and you'll be first to hear when the next group opens.",
-            button: "Message me on Instagram", url: "PASTE_INSTAGRAM_DM_LINK" },
+            button: "DM me on Instagram", url: "https://ig.me/m/kaylabundyofficial" },
   bonuses: {
     ebook:   { title: "Eat Like the Bible ebook, free", value: "$27 value",
                body: "Start before January 1. Know exactly what to put on your plate and why God made it.", note: "Black Friday week only" },
@@ -65,7 +65,7 @@ window.SALES = {
   gift: { enabled: true,
           text: "Giving it as a Christmas gift? Check out with your details, then email me the name and email of the person you're gifting it to and I'll set them up.",
           email: "kaylabundymanagement@gmail.com" },
-  instagram: "PASTE_INSTAGRAM_DM_LINK"   // e.g. https://ig.me/m/HANDLE
+  instagram: "https://ig.me/m/kaylabundyofficial"   // Kayla's DM link. The word to send is TABLE.
 };
 </script>
 
@@ -165,6 +165,7 @@ h2{font-size:clamp(28px,6.5vw,38px)}
 .ladder li.cur{color:var(--espresso); font-weight:500}
 .ladder li.cur span:first-child:after{content:"  \2190  now"; color:var(--gold-ink); font-weight:400}
 .cap{font-size:14px; color:var(--muted); margin:16px 0 0}
+.askq{margin:14px 0 0;font-size:15px}.askq a{color:var(--gold-ink);font-weight:500}
 .gift{background:var(--linen); border-radius:14px; padding:14px 16px; margin-top:16px; font-size:15px; text-align:left}
 .gift a{color:var(--gold-ink)}
 
@@ -376,6 +377,12 @@ body.personal .hero h1{font-size:clamp(30px,8vw,48px)}
 .tdots{display:flex;gap:6px}.tdots i{width:7px;height:7px;border-radius:50%;background:var(--rule);display:block}.tdots i.on{background:var(--gold-ink);width:18px;border-radius:4px}
 /* free guide */
 .later{padding:40px 0 46px;background:var(--linen)}
+.dmcard{background:var(--espresso);color:var(--cream);border-radius:18px;padding:26px 24px;text-align:center;margin-bottom:26px}
+.dmcard h3{color:var(--cream);margin-top:0}
+.dmcard p{color:var(--night-muted)}
+.dmcard b{color:var(--gold);font-weight:600;letter-spacing:.06em}
+.later .dmcard .btn{background:var(--gold);color:var(--espresso);border-color:var(--gold)}
+.dmcopy{display:block;margin:12px auto 0;background:none;border:0;color:var(--night-muted);font:13.5px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .gcard{display:flex;gap:22px;align-items:center}
 .gcover{width:120px;flex:0 0 120px;border-radius:4px 10px 10px 4px;box-shadow:-6px 0 0 -2px rgba(0,0,0,.25) inset,0 16px 30px rgba(61,46,30,.28);transform:rotate(-3deg)}
 .later h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:24px;line-height:1.2;margin:4px 0 8px}
@@ -586,6 +593,12 @@ html,body{overflow-x:clip}
 
 <section class="later" id="later">
   <div class="wrap">
+    <div class="dmcard">
+      <h3>Want help bringing Bible foods to your family table?</h3>
+      <p>DM me the word <b>TABLE</b> and I&rsquo;ll tell you how.</p>
+      <a class="btn" href="https://ig.me/m/kaylabundyofficial" target="_blank" rel="noopener" data-dm data-track="dm_click">DM me on Instagram</a>
+      <button class="dmcopy" type="button" data-copy="TABLE">Tap to copy TABLE</button>
+    </div>
     <div class="gcard">
       <img class="gcover" src="../assets/kayla/guide-cover.webp" alt="The Biblical Eating Foundation Guide cover" loading="lazy">
       <div>
@@ -689,8 +702,8 @@ html,body{overflow-x:clip}
     good:   ["Good soil", "You\u2019ve built real habits. Here\u2019s how the next 40 days bring your whole family with you."]
   };
   if (SOIL_NOTE[soil] && !document.body.classList.contains("personal")) { const n = document.getElementById("soilNote"); n.innerHTML = `<span>Your quiz result: <b>${SOIL_NOTE[soil][0]}</b></span>${SOIL_NOTE[soil][1]}`; n.hidden = false; }
-  const markLead = ev => { let id = null; try { id = localStorage.getItem("ica-leadid-kayla"); } catch(e){} if (!id) return;
-    const body = JSON.stringify({ coach: "kayla", id, ev }); try { if (!navigator.sendBeacon || !navigator.sendBeacon("/.netlify/functions/mark", new Blob([body], { type: "application/json" }))) fetch("/.netlify/functions/mark", { method: "POST", body, keepalive: true }); } catch(e){} };
+  const markLead = (ev, extra) => { let id = null; try { id = localStorage.getItem("ica-leadid-kayla"); } catch(e){} if (!id) return;
+    const body = JSON.stringify(Object.assign({ coach: "kayla", id, ev }, extra || {})); try { if (!navigator.sendBeacon || !navigator.sendBeacon("/.netlify/functions/mark", new Blob([body], { type: "application/json" }))) fetch("/.netlify/functions/mark", { method: "POST", body, keepalive: true }); } catch(e){} };
   const ref = [src, soil].filter(Boolean).join("_").replace(/[^\w-]/g, "").slice(0, 200);
   const checkout = (u, promo) => {
     if (!live(u)) return null;
@@ -745,6 +758,7 @@ html,body{overflow-x:clip}
       <div class="flip" id="flip" role="timer">${["Days","Hrs","Min","Sec"].map(l => `<div><b>00</b><small>${l.toUpperCase()}</small></div>`).join("")}</div>
       <ul class="ladder">${steps.map(s => `<li class="${s.t <= now ? "past" : s === cur ? "cur" : ""}"><span>${esc(s.label)}</span><span>$${s.price}</span></li>`).join("")}</ul>
       ${S.cap ? `<p class="cap">Starts ${esc(S.start)}. The founding group is capped at ${S.cap} families.</p>` : ""}
+      ${live(S.instagram) ? `<p class="askq">Have a question first? <a href="${esc(S.instagram)}" target="_blank" rel="noopener" data-dm data-track="dm_click">DM me the word TABLE</a> and I&rsquo;ll help.</p>` : ""}
       ${S.gift.enabled ? `<div class="gift">${esc(S.gift.text)}${S.gift.email ? ` <a href="mailto:${esc(S.gift.email)}?subject=${encodeURIComponent("Gift: The 40-Day Family Table")}">${esc(S.gift.email)}</a>` : ""}</div>` : ""}`;
     $("heroCd").hidden = false;
     $("heroCdLabel").innerHTML = next ? `${esc(cur.label)} ends in` : `Doors close in`;
@@ -777,6 +791,21 @@ html,body{overflow-x:clip}
   $("priceCard").querySelectorAll(".plan a").forEach(a => a.setAttribute("data-track", "plan_click"));
   $("priceCard").querySelectorAll(".gift a").forEach(a => a.setAttribute("data-track", "gift_click"));
   document.querySelectorAll('a[href="#join"]').forEach(a => { a.setAttribute("data-track", "join_scroll"); });
+  /* How far down the page she got, saved on her lead. Order matches SECTIONS in admin/index.html. Sends only when she reaches a new furthest section, at most every 2 seconds. */
+  (function(){
+    const marks = ["#you", "header.hero", ".foodband", "ul.checks", ".proof", "section.cost", "section.forty", "ul.inside", "#bonusSec", "#priceCard", ".about", "details", "section.close", "#later"]
+      .map((s, k) => [document.querySelector(s), k + 1]).filter(([el]) => el && el.offsetParent !== null);
+    if (!marks.length || !("IntersectionObserver" in window)) return;
+    let best = 0, sent = 0, t = null;
+    const flush = () => { t = null; if (best > sent) { sent = best; markLead("seen", { i: best }); } };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const k = +e.target.dataset.reach; if (k > best) { best = k; if (!t) t = setTimeout(flush, 2000); } io.unobserve(e.target); } }), { threshold: 0.3 });
+    marks.forEach(([el, k]) => { el.dataset.reach = k; io.observe(el); });
+    addEventListener("pagehide", flush);
+  })();
+  const vslBtn = $("vsl"); if (vslBtn) vslBtn.addEventListener("click", () => markLead("vsl_play"));
+  /* DM me TABLE: copies the word so it's ready to paste in her DMs, and marks the lead */
+  document.querySelectorAll("[data-dm]").forEach(a => a.addEventListener("click", () => { try { navigator.clipboard && navigator.clipboard.writeText("TABLE"); } catch(e){} markLead("dm_click"); }));
+  document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => { try { navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied. Paste it in my DMs"; } catch(e){ b.textContent = "Send me the word TABLE"; } }));
   document.querySelectorAll("details").forEach((d,k) => d.addEventListener("toggle", () => d.open && T.step("faq_open", { k: "q" + (k+1) })));
   T.scan(document);
   /* testimonials carousel: arrows, dots, and a slow auto-advance that stops once she touches it */
