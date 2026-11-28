@@ -100,6 +100,8 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .toast.on{opacity:1}
 .tabs{display:flex;gap:6px;margin:18px 0 4px}.tab{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:20px;padding:8px 18px;font:inherit;cursor:pointer}.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fh{font-family:var(--serif);font-style:italic;font-weight:400;font-size:26px;margin:26px 0 10px}
+#tab-funnel .xf{--xf-ink:var(--ink);--xf-panel:var(--surface);--xf-line:var(--rule);--xf-muted:var(--muted);--xf-accent:var(--gold);--xf-bg:var(--bg)}
+#tab-funnel .xf .xf-r.worst{background:var(--sand)}
 .chip.warn{background:#F6E3D6;color:#8A4A2B;border-color:#E9C6AF}
 .reach{margin:10px 0 0;font-size:14px;color:var(--muted)}.reach b{color:var(--ink);font-weight:500}
 .journey{display:grid;gap:6px;margin:6px 0 0;font-size:14px}.journey span{color:var(--muted)}.journey span.done{color:var(--ink)}.journey small{color:var(--muted);margin-left:4px}
@@ -135,8 +137,13 @@ const tracked = l => l.created_at >= TRACK_FROM;
 const stage = l => ev(l).paid ? "paid" : ev(l).checkout_click ? "checkout" : tracked(l) ? "follow" : "";
 const STAGE = { paid:["Paid","gold"], checkout:["Reached checkout","gold"], clicked:["Went to the 40 days",""], follow:["Follow up","warn"] };
 /* Sales page sections in page order, for "Furthest she read". Must match the list in family-table/index.html. */
+const SECTIONS2 = ["Her result", "What\u2019s really going on", "Why she\u2019s a fit", "The video", "Food photos", "Does this sound like your kitchen", "Testimonials", "What\u2019s it costing her", "Why 40 days", "What\u2019s inside", "Bonuses", "Price", "Kayla\u2019s story", "FAQ", "Final close", "Free guide at the bottom"];
 const SECTIONS = ["Her result", "The video", "Food photos", "Does this sound like your kitchen", "Testimonials", "What it\u2019s costing her", "Why 40 days", "What\u2019s inside", "Bonuses", "Price", "Kayla\u2019s story", "FAQ", "Final close", "Free guide at the bottom"];
-const furthest = l => l.furthest && l.furthest.i ? SECTIONS[l.furthest.i - 1] || "" : "";
+const reach = l => l.furthest2 && l.furthest2.i ? [l.furthest2.i, SECTIONS2] : l.furthest && l.furthest.i ? [l.furthest.i, SECTIONS] : null;
+const furthest = l => { const r = reach(l); return r ? r[1][r[0] - 1] || "" : ""; };
+const mmss = s => Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0");
+const watchTime = l => { const w = l.watchtime; if (!w || !w.s) return ""; return "Watched " + mmss(w.s) + (w.len ? " (got to " + mmss(w.to) + " of " + mmss(w.len) + ")" : ""); };
+const watched = l => l.watched && l.watched.p ? (l.watched.p === 100 ? "Watched to the end" : "Watched " + l.watched.p + "%") : "";
 const sms = (n, t) => "sms:" + String(n||"").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(t);
 const dayStr = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0"); };
 function inRange(iso){
@@ -195,46 +202,52 @@ function mountFunnel(){
       { q:4, label:"Answered Q4" }, { q:5, label:"Answered Q5" }, { q:6, label:"Answered Q6" }, { q:7, label:"Answered Q7" },
       { e:"gate_view", label:"Saw the sign-up form", group:"Details" },
       { e:"gate_submit", label:"Left their details" },
-      { e:"results_view", label:"Saw their result", group:"Result" },
-      { e:"cta_click", label:"Clicked through to the 40-Day Family Table" }
+      { e:"results_view", label:"Sent to her personal 40-day page", group:"Result" }
     ],
     tiles: [ { label:"Quiz visits", step:"land" }, { label:"Started", step:"start", of:"land" },
-             { label:"Leads", step:"gate_submit", of:"land" }, { label:"To the sales page", step:"cta_click", of:"results_view" } ],
-    engagement: { title:"On the results page", base:"results_view", items:[
-      ["Saw the 40-Day Family Table section","fit_view"], ["Clicked to the Family Table","cta_click"], ["Scrolled to \u201cNot ready yet?\u201d","later_view"],
-      ["Downloaded the free guide","guide_click"], ["Played the video (old page)","video_play"], ["Saw the testimonials (old page)","proof_view"], ["Chose the Academy trial","notready_click"],
-      ["Clicked the ebook or bundle","more_click"], ["Copied their result","copy_result"], ["Retook the quiz","retake"] ] },
+             { label:"Finished the questions", step:"gate_view", of:"start" }, { label:"Leads", step:"gate_submit", of:"land" } ],
     breakdowns: [
-      { title:"By source", key:"src", cols:[["Visits","land"],["Leads","gate_submit"],["To sales page","cta_click"]], rate:["Lead rate","gate_submit","land"] },
-      { title:"By soil", key:"p.r", label: soilName, cols:[["Results","results_view"],["Guide","guide_click"],["To sales page","cta_click"]], rate:["Click-through","cta_click","results_view"] },
-      { title:"By results layout", key:"p.lay", label: v => ({ a:"A. No photo", b:"B. Small photo, text wraps", c:"C. Photo banner" })[v] || v, cols:[["Results","results_view"],["To sales page","cta_click"]], rate:["Click-through","cta_click","results_view"] }
-    ],
-    tops: [ { title:"Own-pace links clicked", event:"more_click" } ]
+      { title:"By source", key:"src", cols:[["Visits","land"],["Started","start"],["Leads","gate_submit"]], rate:["Lead rate","gate_submit","land"] },
+      { title:"By soil", key:"p.r", label: soilName, cols:[["Leads sent to the page","results_view"]] }
+    ]
   });
   XPLRFunnel.mount(document.getElementById("f-sales"), {
     name: "sales", pin: () => session.pin,
     steps: [
-      { e:"sales_land", label:"Opened the sales page", group:"Arrive" },
-      { e:"vsl_play", label:"Pressed play on the video", group:"Watch" },
-      { e:"food_view", label:"Scrolled to the food" },
-      { e:"sales_proof_view", label:"Scrolled to the testimonials" },
+      { e:"sales_land", label:"Opened the page", group:"Arrive" },
+      { e:"you_view", label:"Saw her result (quiz takers only)" },
+      { e:"real_view", label:"\u201cWhat\u2019s really going on\u201d" },
+      { e:"fit_view", label:"\u201cYou\u2019d be a great fit\u201d" },
+      { e:"vsl_play", label:"Pressed play on the video", group:"The video" },
+      { e:"vsl_25", label:"Watched 25%" },
+      { e:"vsl_50", label:"Watched half" },
+      { e:"vsl_75", label:"Watched 75%" },
+      { e:"vsl_done", label:"Watched to the end" },
+      { e:"food_view", label:"Food photos", group:"The page" },
+      { e:"pain_view", label:"\u201cDoes this sound like your kitchen?\u201d" },
+      { e:"sales_proof_view", label:"Testimonials" },
+      { e:"cost_view", label:"What it\u2019s costing her" },
+      { e:"forty_view", label:"Why 40 days" },
+      { e:"inside_view", label:"What\u2019s inside" },
+      { e:"bonus_view", label:"Bonuses" },
       { e:"price_view", label:"Saw the price", group:"Decide" },
       { e:"checkout_click", label:"Clicked checkout" },
       { e:"purchase", label:"Paid", group:"Bought" }
     ],
-    tiles: [ { label:"Sales page visits", step:"sales_land" }, { label:"Watched", step:"vsl_play", of:"sales_land" },
+    tiles: [ { label:"Page visits", step:"sales_land" }, { label:"Played the video", step:"vsl_play", of:"sales_land" }, { label:"Finished the video", step:"vsl_done", of:"vsl_play" },
              { label:"Saw the price", step:"price_view", of:"sales_land" }, { label:"Clicked checkout", step:"checkout_click", of:"sales_land" }, { label:"Paid", step:"purchase", of:"sales_land" } ],
-    engagement: { title:"Also on the sales page", base:"sales_land", items:[
-      ["Clicked a payment plan","plan_click"], ["Opened a question","faq_open"], ["Read Kayla\u2019s story","story_view"],
-      ["Reached the close","close_view"], ["Used the gift note","gift_click"],
+    engagement: { title:"Also on the page", base:"sales_land", items:[
+      ["Tapped DM me TABLE","dm_click"], ["Clicked a payment plan","plan_click"], ["Tapped a \u201cSave my seat\u201d button","join_scroll"],
+      ["Opened a question","faq_open"], ["Read Kayla\u2019s story","story_view"], ["Reached the close","close_view"],
+      ["Reached the free guide at the bottom","later_view"], ["Downloaded the free guide","guide_click"], ["Used the gift note","gift_click"],
       ["Paid, then joined the group chat","join_chat"], ["Paid, then downloaded the ebook","ebook_download"], ["Paid, then saved the date","calendar_add"] ] },
     breakdowns: [
-      { title:"By quiz result", key:"p.soil", label: soilName, cols:[["Visits","sales_land"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] },
+      { title:"By quiz result", key:"p.soil", label: soilName, cols:[["Visits","sales_land"],["Saw price","price_view"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] },
       { title:"By source", key:"src", cols:[["Visits","sales_land"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] },
       { title:"By price step", key:"p.tier", label: v => ({ earlyaccess:"Early access (50% link)", bf:"Black Friday week", early:"Early family pricing", holiday:"Holiday pricing", boxing:"Boxing Day", last:"Final days", closed:"After doors closed" })[v] || v, cols:[["Visits","sales_land"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] }
     ],
     tops: [ { title:"Most opened questions", event:"faq_open" } ],
-    note: "\u201cPaid\u201d counts buyers who reached the welcome page after Stripe. Stripe is still the record of money: each payment carries the same source and soil."
+    note: "Section counts start Nov 29, when this tracking went live. For a clean read, set the date filter to Nov 29 or later. \u201cPaid\u201d counts buyers who reached the welcome page after Stripe; Stripe is still the record of money."
   });
 }
 
@@ -268,6 +281,7 @@ function renderApp(){
       <div class="stat"><b>${(() => { const t = data.leads.filter(l => inRange(l.created_at) && tracked(l)); const c = t.filter(l => stage(l) !== "follow").length; return t.length ? Math.round(c/t.length*100) + "%" : "\u2013"; })()}</b><span>Reached checkout</span></div>
       <div class="stat"><b>${data.leads.filter(l => inRange(l.created_at) && stage(l) === "follow").length}</b><span>Need a follow-up</span></div>
       <div class="stat"><b>${data.leads.filter(l => inRange(l.created_at) && ev(l).dm_click).length}</b><span>Tapped DM me TABLE</span></div>
+      ${(() => { const w = data.leads.filter(l => inRange(l.created_at) && l.watchtime && l.watchtime.s); return w.length ? `<div class="stat"><b>${mmss(w.reduce((a, l) => a + l.watchtime.s, 0) / w.length)}</b><span>Average video watch (${w.length} ${w.length === 1 ? "lead" : "leads"})</span></div>` : ""; })()}
       <div class="stat"><b>${newCount}</b><span>New since your last visit</span></div>
     </div>
     <div class="controls">
@@ -349,7 +363,8 @@ function openLead(id){
       </div>
     </section>
     <section><h3>Where she got to</h3><p class="journey">${tracked(l) ? [["results_click","Went to the 40 days"],["vsl_play","Played the video"],["dm_click","Tapped DM me TABLE"],["checkout_click","Reached checkout"],["paid","Paid"]].map(([k,t]) => `<span class="${ev(l)[k] ? "done" : ""}">${ev(l)[k] ? "\u2713" : "\u2013"} ${t}${ev(l)[k] ? ` <small>${fmt(ev(l)[k])}</small>` : ""}</span>`).join("") : "<span>Before click tracking started (Nov 27).</span>"}</p>
-      ${tracked(l) && !ev(l).paid ? `<p class="reach">Furthest she read: <b>${esc(furthest(l) || "No scroll data yet")}</b>${furthest(l) ? ` <small>(${l.furthest.i} of ${SECTIONS.length})</small>` : ""}</p>` : ""}
+      ${tracked(l) && !ev(l).paid ? `<p class="reach">Furthest she read: <b>${esc(furthest(l) || "No scroll data yet")}</b>${furthest(l) ? ` <small>(${reach(l)[0]} of ${reach(l)[1].length})</small>` : ""}</p>
+      ${tracked(l) && ev(l).vsl_play ? `<p class="reach">Video: <b>${esc(watchTime(l) || watched(l) || "Started, under 25%")}</b></p>` : ""}` : ""}
       ${stage(l) === "follow" || !tracked(l) ? `<h3 style="margin-top:14px">Follow-up message</h3><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
       <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Open her Instagram DM</a>` : ""}${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, followText(l))}">Text her</a><a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div>
       <h3 style="margin-top:14px">When she replies, send this</h3><p class="fmsg" id="fmsg2">${esc(SECOND)}</p>
@@ -385,11 +400,11 @@ function exportCsv(){
   const dims = [...new Set(rows.flatMap(l => Object.keys(l.scores||{})))];
   const maxQ = Math.max(...rows.map(l => (l.answers||[]).length));
   const extras = [...new Set(rows.flatMap(l => Object.keys(l.lead_extra||{})))];
-  const head = ["date","assessment","name","phone","email","instagram","source",...extras,"track","profile","went_to_40_days","played_video","furthest_read","tapped_dm","reached_checkout","paid","overall","lowest",...dims, ...Array.from({length:maxQ},(_,i)=>`q${i+1}`)];
+  const head = ["date","assessment","name","phone","email","instagram","source",...extras,"track","profile","went_to_40_days","played_video","video_watched","video_seconds","furthest_read","tapped_dm","reached_checkout","paid","overall","lowest",...dims, ...Array.from({length:maxQ},(_,i)=>`q${i+1}`)];
   const cell = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
   const lines = [head.map(cell).join(",")].concat(rows.map(l => {
     const ans = (l.answers||[]).map(a => a.answer && typeof a.answer === "object" ? Object.entries(a.answer).map(([k,n])=>`${k}=${n}`).join("; ") : a.answer);
-    return [l.created_at, l.assessment_title||l.assessment_id, l.name, l.whatsapp, l.email, l.instagram, l.source, ...extras.map(k => (l.lead_extra||{})[k] ?? ""), l.branch, l.pattern_label||l.pattern, ev(l).results_click||"", ev(l).vsl_play||"", furthest(l), ev(l).dm_click||"", ev(l).checkout_click||"", ev(l).paid||"", l.overall, l.lowest, ...dims.map(d => (l.scores||{})[d] ?? ""), ...ans].map(cell).join(",");
+    return [l.created_at, l.assessment_title||l.assessment_id, l.name, l.whatsapp, l.email, l.instagram, l.source, ...extras.map(k => (l.lead_extra||{})[k] ?? ""), l.branch, l.pattern_label||l.pattern, ev(l).results_click||"", ev(l).vsl_play||"", l.watched ? l.watched.p + "%" : "", l.watchtime ? l.watchtime.s : "", furthest(l), ev(l).dm_click||"", ev(l).checkout_click||"", ev(l).paid||"", l.overall, l.lowest, ...dims.map(d => (l.scores||{})[d] ?? ""), ...ans].map(cell).join(",");
   }));
   const blob = new Blob(["\ufeff" + lines.join("\n")], { type:"text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${data.coach.slug}-leads-${new Date().toISOString().slice(0,10)}.csv`; a.click();
