@@ -15,6 +15,15 @@ exports.handler = async (event) => {
     return json(401, { error: "That PIN isn\u2019t right." });
   }
   /* Delete one lead (admin only, behind the same PIN). Removes it from the store for good. */
+  if (p.action === "paid") {   // Kayla closed her in the DMs, or she paid on a different phone: mark (or unmark) by hand
+    const id = String(p.id || ""); if (!/^[\w-]{10,60}$/.test(id)) return json(400, { error: "Bad lead id" });
+    try { const store = getStore("leads"); const row = await store.get(id, { type: "json" }); if (!row) return json(404, { error: "That lead is gone." });
+      row.events = row.events || {};
+      if (p.on) { if (!row.events.paid) { row.events.paid = new Date().toISOString(); row.paid_by_hand = true; } }
+      else { delete row.events.paid; delete row.paid_by_hand; }
+      await store.setJSON(id, row); return json(200, { lead: row });
+    } catch (e) { return json(502, { error: "Could not update the lead", detail: String(e.message || e) }); }
+  }
   if (p.action === "delete") {
     const id = String(p.id || "");
     if (!/^[\w-]{10,60}$/.test(id)) return json(400, { error: "Bad lead id" });
@@ -27,7 +36,7 @@ exports.handler = async (event) => {
     } catch (e) { return json(502, { error: "Could not delete the lead", detail: String(e.message || e) }); }
   }
   try {
-    const store = getStore("leads");
+    const store = getStore("leads");   // default consistency: classic functions cannot do strong reads
     const { blobs } = await store.list();
     const keys = blobs.map(b => b.key).sort().reverse().slice(0, 2000);   // newest first (keys start with the timestamp)
     const leads = (await Promise.all(keys.map(k => store.get(k, { type: "json" }).catch(() => null)))).filter(Boolean);

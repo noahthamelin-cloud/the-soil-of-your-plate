@@ -13,7 +13,9 @@
      breakdowns: [ { title:"By source", key:"src", cols:[["Visits","land"],["Leads","gate_submit"],["Booked","booked"]], rate:["Lead rate","gate_submit","land"] },
                    { title:"By result", key:"p.r", label: v => v, cols:[...] } ],
      tops: [ { title:"Most opened causes", event:"cause_open", by:"p.r", label:(k, by) => by + " · " + k } ],
-     note: "Optional line under everything."
+     note: "Optional line under everything.",
+     who: e => [...] or null                      // optional: names for a step; rows with names become tappable
+     onPick: (e, label) => {}                     // optional: called when a tappable row is tapped
    })
    Signing in to an admin that mounts this also stops that browser being counted.
    ===================================================================== */
@@ -48,9 +50,13 @@
 .xf th{font-family:var(--xf-mono);font-weight:400;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--xf-muted);border-top:0}
 .xf td:first-child,.xf th:first-child{text-align:left}
 .xf .xf-note{font-size:12.5px;color:var(--xf-muted);margin:-12px 0 22px}
+.xf .pick{cursor:pointer}.xf .xf-r.pick:hover,.xf tr.pick:hover td{background:var(--xf-bg)}
+.xf .xf-r.pick > div:first-child:after{content:"See who ›";display:block;font-family:var(--xf-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--xf-accent);margin-top:3px}
+.xf .xf-who{font-family:var(--xf-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--xf-accent);margin-left:6px}
 .xf .xf-empty{text-align:center;color:var(--xf-muted);padding:40px 12px}`;
 
   function mount(el, cfg) {
+    const pickable = e => !!(e && cfg.who && cfg.onPick && cfg.who(e));
     if (!document.getElementById("xf-css")) { const st = document.createElement("style"); st.id = "xf-css"; st.textContent = CSS; document.head.appendChild(st); }
     try { localStorage.setItem("xplr-notrack", "1"); } catch (e) {}
     el.classList.add("xf");
@@ -94,7 +100,7 @@
       const rows = steps.map((st, i) => {
         const prev = i ? counts[i - 1] : counts[i], loss = prev - counts[i];
         return (st.group ? `<div class="xf-r grp">${esc(st.group)}</div>` : "") +
-          `<div class="xf-r ${i === worst ? "worst" : ""}"><div>${esc(st.label)}${st.sub ? `<small>${esc(st.sub)}</small>` : ""}</div><div class="xf-n">${counts[i]}</div>` +
+          `<div class="xf-r ${i === worst ? "worst" : ""}${pickable(st.e) ? " pick" : ""}" ${st.e ? `data-e="${esc(st.e)}" data-l="${esc(st.label)}"` : ""}><div>${esc(st.label)}${st.sub ? `<small>${esc(st.sub)}</small>` : ""}</div><div class="xf-n">${counts[i]}</div>` +
           `<div class="xf-d">${i ? (loss ? "−" + loss + " · " + pct(loss, prev) : "–") : pct(counts[i], base)}</div><div class="xf-bar"><i style="width:${base ? counts[i] / base * 100 : 0}%"></i></div></div>`;
       }).join("");
 
@@ -104,7 +110,7 @@
       if (cfg.engagement) {
         const E = cfg.engagement, pool = E.base ? S.filter(s => reach(s) >= idx(E.base) && idx(E.base) >= 0 || has(s, E.base)) : S;
         eng = `<h3>${esc(E.title || "Engagement")} (${pool.length})</h3><table><tr><th>Did this</th><th>Visits</th><th>Share</th></tr>` +
-          E.items.map(([l, e]) => { const n = pool.filter(s => has(s, e)).length; return `<tr><td>${esc(l)}</td><td>${n}</td><td>${pct(n, pool.length)}</td></tr>`; }).join("") + `</table>`;
+          E.items.map(([l, e]) => { const n = pool.filter(s => has(s, e)).length; return `<tr class="${pickable(e) ? "pick" : ""}" data-e="${esc(e)}" data-l="${esc(l)}"><td>${esc(l)}${pickable(e) ? " <span class=\"xf-who\">See who</span>" : ""}</td><td>${n}</td><td>${pct(n, pool.length)}</td></tr>`; }).join("") + `</table>`;
       }
 
       const bds = (cfg.breakdowns || []).map(b => {
@@ -155,6 +161,7 @@
         const lines = [cols.map(cell).join(",")].concat(S.map(x => { const m = reach(x); return [x.d, x.src, x.cmp, x.dev, m >= 0 ? steps[m].label : "", x.q, ...steps.filter(st => st.e).map(st => has(x, st.e) ? 1 : 0), Object.entries(x.p || {}).map(([k, v]) => k + "=" + v).join("; ")].map(cell).join(","); }));
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" })); a.download = `funnel-${(cfg.name || "visits")}-${d0}-to-${d1}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       };
+      el.querySelectorAll(".pick[data-e]").forEach(r => r.onclick = () => cfg.onPick && cfg.onPick(r.dataset.e, r.dataset.l));
       el.querySelector('[data-f="src"]').onchange = e => { view.src = e.target.value; draw(F); };
       el.querySelector('[data-f="dev"]').onchange = e => { view.dev = e.target.value; draw(F); };
     }
