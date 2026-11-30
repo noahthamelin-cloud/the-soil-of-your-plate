@@ -71,15 +71,16 @@ window.ICA = {
   gate: {
     ready: "The seed is in the ground.",
     heading: "Your result is ready.",
-    body: "Add your first name and Instagram to see where your plate is right now, plus my free Biblical Eating Foundation Guide.",
+    body: "Add your first name and your phone number or email to see where your plate is right now, plus my free Biblical Eating Foundation Guide.",
     fields: [
       { key: "name",      label: "First name", type: "text",  required: true,  autocomplete: "given-name" },
-      { key: "instagram", label: "Instagram", type: "text", required: true, autocomplete: "off", prefix: "@",
-        hint: "So I can message you about your result." },
-      { key: "whatsapp",  label: "Phone number", type: "tel", required: false, autocomplete: "tel", group: "Let\u2019s keep in touch \ud83e\udd0d" },
-      { key: "email",     label: "Email",      type: "email", required: false, autocomplete: "email" }
+      { key: "whatsapp",  label: "Phone number", type: "tel", either: true, autocomplete: "tel",
+        group: "Let\u2019s keep in touch \ud83e\udd0d", groupNote: "Your phone number or email, whichever you prefer." },
+      { key: "email",     label: "Email",      type: "email", either: true, autocomplete: "email" },
+      { key: "instagram", label: "Instagram", type: "text", required: false, autocomplete: "off", prefix: "@" }
     ],
-    consent: "By continuing you agree that Kayla and her team can contact you by Instagram, text or email about your result, the 40-Day Family Table and the Biblical Eating Academy. Unsubscribe or reply STOP anytime.",
+    eitherError: "Add your phone number or your email so I can reach you.",
+    consent: "By continuing you agree that Kayla and her team can contact you by text, email or Instagram about your result, the 40-Day Family Table and the Biblical Eating Academy. Unsubscribe or reply STOP anytime.",
     button: "Show my result",
     note: "Your answers go to Kayla and her team only. Nothing is shared or sold."
   },

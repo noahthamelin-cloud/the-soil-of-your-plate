@@ -1,5 +1,5 @@
 // Receives a finished assessment from the page and stores it in this site's Netlify Blobs store.
-// No external setup. Env var: COACH_SLUG (must match coach.slug in config.js). Name required plus at least one way to reach her (Instagram first; phone and email optional).
+// No external setup. Env var: COACH_SLUG (must match coach.slug in config.js). Name required plus a phone number or an email (Instagram optional).
 const { getStore, connectLambda } = require("@netlify/blobs");
 const crypto = require("crypto");
 const json = (status, body) => ({ statusCode: status, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -16,7 +16,7 @@ exports.handler = async (event) => {
   const lead = p.lead || {};
   if (!lead.name || !String(lead.name).trim()) return json(400, { error: "Name is required" });
   if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(lead.email).trim())) return json(400, { error: "That email doesn't look right" });
-  if (!lead.instagram && !lead.whatsapp && !lead.email) return json(400, { error: "Instagram is required" });
+  if (!lead.whatsapp && !lead.email) return json(400, { error: "A phone number or email is required" });
 
   const created_at = new Date().toISOString();
   const id = `${created_at.replace(/[-:.TZ]/g, "")}-${crypto.randomUUID().slice(0, 8)}`;   // sorts by time
