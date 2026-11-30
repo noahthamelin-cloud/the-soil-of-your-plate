@@ -67,6 +67,14 @@ button.stat{font:inherit; color:inherit; text-align:left; cursor:pointer; width:
 button.stat:hover{border-color:var(--gold)}
 button.stat small{display:block; margin-top:6px; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold)}
 .furow{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:6px 0 4px}
+.vialbl{margin:10px 0 6px; font-size:13.5px; color:var(--muted)}
+.via{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+.via label{cursor:pointer}
+.via input{position:absolute; opacity:0; pointer-events:none}
+.via span{display:inline-block; padding:8px 14px; border:1px solid var(--rule); border-radius:999px; font-size:14px; background:var(--surface); color:var(--ink)}
+.via input:checked + span{background:var(--gold); border-color:var(--gold); color:#2A2018}
+.via input:checked + span:before{content:"\2713  "}
+.via input:focus-visible + span{outline:2px solid var(--gold); outline-offset:2px}
 .furow .done{color:var(--muted); font-size:14px}
 .who .det{display:block; color:var(--ink); font-size:13px; margin-top:2px}
 .chip.paidc{background:#3E8A44; color:#fff; border-color:#3E8A44}
@@ -223,7 +231,7 @@ const STATS = {
   all:      { title:"Leads in this range", f: l => true },
   checkout: { title:"Reached checkout", f: l => ev(l).checkout_click || ev(l).paid },
   follow:   { title:"Need a follow-up", f: l => stage(l) === "follow", note:"Finished the quiz, didn\u2019t reach checkout, not followed up yet." },
-  followed: { title:"Followed up", f: l => !!l.followed_at, det: l => "Followed up " + fmt(l.followed_at), sort: (a, b) => b.followed_at.localeCompare(a.followed_at) },
+  followed: { title:"Followed up", f: l => !!l.followed_at, det: l => "Followed up " + fmt(l.followed_at) + (viaText(l) ? " by " + viaText(l) : ""), sort: (a, b) => b.followed_at.localeCompare(a.followed_at) },
   dm:       { title:"Tapped DM me TABLE", f: l => ev(l).dm_click, det: l => "Tapped " + fmt(ev(l).dm_click) },
   watch:    { title:"Watched the video", f: l => (l.watchtime && l.watchtime.s) || (l.watched && l.watched.p), det: l => watchTime(l) || watched(l), sort: (a, b) => ((b.watchtime || {}).s || 0) - ((a.watchtime || {}).s || 0) },
   new:      { title:"New since your last visit", f: (l, seen) => l.created_at > seen }
@@ -314,6 +322,8 @@ function mountFunnel(){
 
 const fmt = iso => { const d = new Date(iso); return d.toLocaleDateString(undefined, { month:"short", day:"numeric" }) + " " + d.toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" }); };
 const wa = n => "https://wa.me/" + String(n||"").replace(/\D/g, "");
+const VIA = [["text","Text"],["email","Email"],["whatsapp","WhatsApp"],["instagram","Instagram"],["call","Call"]];
+const viaText = l => (l.followed_via || []).map(v => (VIA.find(x => x[0] === v) || [v, v])[1]).join(", ");
 const mail = (to, t) => "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Your quiz result") + "&body=" + encodeURIComponent(t);
 const filtered = () => data.leads.filter(l =>
   inRange(l.created_at) &&
@@ -431,7 +441,9 @@ function openLead(id){
       ${tracked(l) && !ev(l).paid ? `<p class="reach">Furthest she read: <b>${esc(furthest(l) || "No scroll data yet")}</b>${furthest(l) ? ` <small>(${reach(l)[0]} of ${reach(l)[1].length})</small>` : ""}</p>
       ${tracked(l) && ev(l).vsl_play ? `<p class="reach">Video: <b>${esc(watchTime(l) || watched(l) || "Started, under 25%")}</b></p>` : ""}` : ""}
       ${stage(l) === "follow" || stage(l) === "followed" || !tracked(l) ? `<h3 style="margin-top:14px">Follow-up message</h3>
-      <div class="furow">${l.followed_at ? `<span class="chip fu">\u2713 Followed up ${esc(fmt(l.followed_at))}</span><button class="btn ghost sm" id="followlead">Undo</button>` : `<button class="btn sm" id="followlead">Mark as followed up</button>`}</div><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
+      <div class="furow">${l.followed_at ? `<span class="chip fu">\u2713 Followed up ${esc(fmt(l.followed_at))}</span><button class="btn ghost sm" id="followlead">Undo</button>` : `<button class="btn sm" id="followlead">Mark as followed up</button>`}</div>
+      <p class="vialbl">How did you reach her?</p>
+      <div class="via">${VIA.map(([k, t]) => `<label><input type="checkbox" data-via="${k}" ${(l.followed_via || []).includes(k) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
       <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.whatsapp ? `<a class="btn sm" href="${sms(l.whatsapp, followText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, followText(l))}">Email her</a>` : ""}${l.whatsapp ? `<a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Instagram DM</a>` : ""}</div>
       <h3 style="margin-top:14px">When she replies, send this</h3><p class="fmsg" id="fmsg2">${esc(SECOND)}</p>
       <div class="acts"><button class="btn sm" id="copyf2">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, SECOND)}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, SECOND)}">Email her</a>` : ""}</div>` : ""}
@@ -450,9 +462,19 @@ function openLead(id){
     const on = !l.followed_at; fb.disabled = true;
     const r = await api({ pin: session.pin, action: "followed", id: l.id, on });
     if (!r.ok) { fb.disabled = false; return toast(r.error || "Couldn\u2019t update"); }
-    if (on) l.followed_at = (r.lead && r.lead.followed_at) || new Date().toISOString(); else delete l.followed_at;
+    if (on) l.followed_at = (r.lead && r.lead.followed_at) || new Date().toISOString(); else { delete l.followed_at; delete l.followed_via; }
     renderApp(); openLead(l.id); toast(on ? "Marked as followed up" : "Follow-up removed");
   };
+  /* ticking how she was reached also marks her followed up */
+  document.querySelectorAll("[data-via]").forEach(cb => cb.onchange = async () => {
+    const via = [...document.querySelectorAll("[data-via]:checked")].map(x => x.dataset.via);
+    document.querySelectorAll("[data-via]").forEach(x => x.disabled = true);
+    const r = await api({ pin: session.pin, action: "followed", id: l.id, on: true, via });
+    if (!r.ok) { document.querySelectorAll("[data-via]").forEach(x => x.disabled = false); cb.checked = !cb.checked; return toast(r.error || "Couldn\u2019t update"); }
+    const first = !l.followed_at;
+    l.followed_at = (r.lead && r.lead.followed_at) || l.followed_at || new Date().toISOString(); l.followed_via = via;
+    renderApp(); openLead(l.id); if (first) toast("Marked as followed up");
+  });
   /* mark paid by hand: for sales Kayla closes in the DMs, or when she paid on a different phone than the quiz */
   document.getElementById("paidlead").onclick = async () => {
     const on = !ev(l).paid, b = document.getElementById("paidlead"); b.disabled = true;
@@ -482,11 +504,11 @@ function exportCsv(){
   const dims = [...new Set(rows.flatMap(l => Object.keys(l.scores||{})))];
   const maxQ = Math.max(...rows.map(l => (l.answers||[]).length));
   const extras = [...new Set(rows.flatMap(l => Object.keys(l.lead_extra||{})))];
-  const head = ["date","assessment","name","phone","email","instagram","source",...extras,"track","profile","went_to_40_days","played_video","video_watched","video_seconds","furthest_read","tapped_dm","followed_up","reached_checkout","paid","overall","lowest",...dims, ...Array.from({length:maxQ},(_,i)=>`q${i+1}`)];
+  const head = ["date","assessment","name","phone","email","instagram","source",...extras,"track","profile","went_to_40_days","played_video","video_watched","video_seconds","furthest_read","tapped_dm","followed_up","followed_up_by","reached_checkout","paid","overall","lowest",...dims, ...Array.from({length:maxQ},(_,i)=>`q${i+1}`)];
   const cell = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
   const lines = [head.map(cell).join(",")].concat(rows.map(l => {
     const ans = (l.answers||[]).map(a => a.answer && typeof a.answer === "object" ? Object.entries(a.answer).map(([k,n])=>`${k}=${n}`).join("; ") : a.answer);
-    return [l.created_at, l.assessment_title||l.assessment_id, l.name, l.whatsapp, l.email, l.instagram, l.source, ...extras.map(k => (l.lead_extra||{})[k] ?? ""), l.branch, l.pattern_label||l.pattern, ev(l).results_click||"", ev(l).vsl_play||"", l.watched ? l.watched.p + "%" : "", l.watchtime ? l.watchtime.s : "", furthest(l), ev(l).dm_click||"", l.followed_at||"", ev(l).checkout_click||"", ev(l).paid||"", l.overall, l.lowest, ...dims.map(d => (l.scores||{})[d] ?? ""), ...ans].map(cell).join(",");
+    return [l.created_at, l.assessment_title||l.assessment_id, l.name, l.whatsapp, l.email, l.instagram, l.source, ...extras.map(k => (l.lead_extra||{})[k] ?? ""), l.branch, l.pattern_label||l.pattern, ev(l).results_click||"", ev(l).vsl_play||"", l.watched ? l.watched.p + "%" : "", l.watchtime ? l.watchtime.s : "", furthest(l), ev(l).dm_click||"", l.followed_at||"", viaText(l), ev(l).checkout_click||"", ev(l).paid||"", l.overall, l.lowest, ...dims.map(d => (l.scores||{})[d] ?? ""), ...ans].map(cell).join(",");
   }));
   const blob = new Blob(["\ufeff" + lines.join("\n")], { type:"text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${data.coach.slug}-leads-${new Date().toISOString().slice(0,10)}.csv`; a.click();
