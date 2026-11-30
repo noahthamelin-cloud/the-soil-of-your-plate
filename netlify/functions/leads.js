@@ -18,7 +18,9 @@ exports.handler = async (event) => {
   if (p.action === "followed") {   // Kayla marks that she has messaged this lead (on true) or undoes it (on false)
     const id = String(p.id || ""); if (!/^[\w-]{10,60}$/.test(id)) return json(400, { error: "Bad lead id" });
     try { const store = getStore("leads"); const row = await store.get(id, { type: "json" }); if (!row) return json(404, { error: "That lead is gone." });
-      if (p.on) row.followed_at = row.followed_at || new Date().toISOString(); else delete row.followed_at;
+      const VIA = ["text", "email", "whatsapp", "instagram", "call"];   // how Kayla reached her
+      if (p.on) { row.followed_at = row.followed_at || new Date().toISOString(); if (Array.isArray(p.via)) row.followed_via = p.via.filter(v => VIA.includes(v)); }
+      else { delete row.followed_at; delete row.followed_via; }
       await store.setJSON(id, row); return json(200, { lead: row });
     } catch (e) { return json(502, { error: "Could not update the lead", detail: String(e.message || e) }); }
   }
