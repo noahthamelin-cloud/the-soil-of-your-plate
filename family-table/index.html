@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 
+<script src="/assets/kayla/offer.js"></script>
 <script>
 /* =====================================================================
    SALES PAGE SETTINGS  |  The 40-Day Family Table
@@ -34,26 +35,8 @@
    Dates are US Eastern (-05:00). The page picks the step whose end hasn't passed.
    ===================================================================== */
 window.SALES = {
-  fullPrice: 697,
-  start: "January 1, 2027",
+  ...window.OFFER,                 // fullPrice, start, cap, steps, early, closed: edit them in /assets/kayla/offer.js
   vsl: "https://youtu.be/BYPWDRWhU-U",
-  cap: 20,                       // families in the founding group (shown as text, never a fake counter). Set null to hide.
-  steps: [
-    { id: "bf",      label: "Black Friday week",   off: 29, price: 497, ends: "2026-12-03T23:59:59-05:00",
-      url: "https://buy.stripe.com/00w7sK0TD9Xv5BK04u9AA06", promo: "BLACKFRIDAY", planUrl: "https://buy.stripe.com/cNi8wO8m53z7ggocRg9AA0a", plan: "3 payments of $169, every 2 weeks",
-      bonus: "ebook" },
-    { id: "holiday", label: "Holiday pricing",      off: 20, price: 558, ends: "2026-12-25T23:59:59-05:00",
-      url: "https://buy.stripe.com/00w7sK0TD9Xv5BK04u9AA06", promo: "HOLIDAY", planUrl: "https://buy.stripe.com/aFa28qdGp9Xv5BK7wW9AA09", plan: "3 payments of $187, every 2 weeks" },
-    { id: "last",    label: "Final days",           off: 0,  price: 697, ends: "2026-12-31T23:59:59-05:00",
-      url: "https://buy.stripe.com/00w7sK0TD9Xv5BK04u9AA06", promo: "", planUrl: "https://buy.stripe.com/eVqbJ07i17Pn3tCcRg9AA0b", plan: "3 payments of $233, every 2 weeks" }
-  ],
-  /* Early access: 50% off for the women who voted for early access or commented the keyword.
-     Send them the page with ?access=early (it is remembered on their phone). Not shown to anyone else. */
-  early: { code: "early", id: "earlyaccess", label: "Early access", off: 50, price: 349, ends: "2026-12-03T23:59:59-05:00",
-           url: "https://buy.stripe.com/00w7sK0TD9Xv5BK04u9AA06", promo: "EARLYACCESS", planUrl: "https://buy.stripe.com/aFa3cu8m55Hf4xG7wW9AA08", plan: "3 payments of $119, every 2 weeks", bonus: "ebook" },
-  closed: { title: "Doors are closed for the January group.",
-            body: "Message me the word TABLE on Instagram and you'll be first to hear when the next group opens.",
-            button: "DM me on Instagram", url: "https://ig.me/m/kaylabundyofficial" },
   bonuses: {
     ebook:   { title: "Eat Like the Bible ebook, free", value: "$27 value",
                body: "Start before January 1. Know exactly what to put on your plate and why God made it.", note: "Black Friday week only" },
@@ -812,7 +795,9 @@ html,body{overflow-x:clip}
    ["section.close","close_view"],["#later","later_view"]]
     .forEach(([s, e]) => { const el = document.querySelector(s); if (el && el.offsetParent !== null) T.whenSeen(el, e); });
   $("priceCard").querySelectorAll("a.btn").forEach(a => a.setAttribute("data-track", "checkout_click"));
-  $("priceCard").querySelectorAll("a.btn, .plan a").forEach(a => a.addEventListener("click", () => { try { localStorage.setItem("ft-tier", cur ? cur.id : ""); } catch(e){} markLead("checkout_click"); }));
+  /* checkout: remember the price step and pay-in-full vs plan, on her phone (for the welcome page) and on her lead (for cash collected in the admin) */
+  $("priceCard").querySelectorAll("a.btn, .plan a").forEach(a => a.addEventListener("click", () => { const plan = a.closest(".plan") ? 1 : 0;
+    try { localStorage.setItem("ft-tier", cur ? cur.id : ""); localStorage.setItem("ft-plan", String(plan)); } catch(e){} markLead("checkout_click", { tier: cur ? cur.id : "", plan }); }));
   $("priceCard").querySelectorAll(".plan a").forEach(a => a.setAttribute("data-track", "plan_click"));
   $("priceCard").querySelectorAll(".gift a").forEach(a => a.setAttribute("data-track", "gift_click"));
   document.querySelectorAll('a[href="#join"]').forEach(a => { a.setAttribute("data-track", "join_scroll"); });

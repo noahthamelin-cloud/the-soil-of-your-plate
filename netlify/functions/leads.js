@@ -28,8 +28,15 @@ exports.handler = async (event) => {
     const id = String(p.id || ""); if (!/^[\w-]{10,60}$/.test(id)) return json(400, { error: "Bad lead id" });
     try { const store = getStore("leads"); const row = await store.get(id, { type: "json" }); if (!row) return json(404, { error: "That lead is gone." });
       row.events = row.events || {};
-      if (p.on) { if (!row.events.paid) { row.events.paid = new Date().toISOString(); row.paid_by_hand = true; } }
-      else { delete row.events.paid; delete row.paid_by_hand; }
+      const TIERS = ["earlyaccess", "bf", "holiday", "last"];
+      if (p.on) {
+        if (!row.events.paid) { row.events.paid = new Date().toISOString(); row.paid_by_hand = true; }
+        if (p.purchase && typeof p.purchase === "object") {   // package she bought and payments received so far (set or corrected in the admin)
+          const q = p.purchase, prev = row.purchase || {};
+          row.purchase = { tier: TIERS.includes(q.tier) ? q.tier : (prev.tier || ""), plan: !!q.plan, payments: Math.max(1, Math.min(3, parseInt(q.payments, 10) || 1)), by: prev.by === "welcome" ? "welcome" : "hand", at: prev.at || new Date().toISOString(), edited: new Date().toISOString() };
+        }
+      }
+      else { delete row.events.paid; delete row.paid_by_hand; delete row.purchase; }
       await store.setJSON(id, row); return json(200, { lead: row });
     } catch (e) { return json(502, { error: "Could not update the lead", detail: String(e.message || e) }); }
   }

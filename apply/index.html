@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New year, new table | The 40-Day Family Table</title>
+<meta name="description" content="Apply for one of 20 founding family seats in Kayla Bundy's 40-Day Family Table. Starts January 1.">
+<meta name="theme-color" content="#3D2E1E">
+<meta property="og:title" content="Want one of the 20 family spots?">
+<meta property="og:description" content="The 40-Day Family Table with Kayla Bundy. Starts January 1.">
+<meta property="og:image" content="https://quiz.kaylabundy.com/assets/kayla/og-table.jpg">
+<meta property="og:url" content="https://quiz.kaylabundy.com/apply/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/xplr/xplr-track.js"></script>
+<script src="/assets/kayla/offer.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   APPLICATION  |  Founding family seats, The 40-Day Family Table
+   Prices, dates and Stripe links come from /assets/kayla/offer.js.
+   Not a fit = can't start January 1, or under $250 to invest. Everyone
+   else sees "Congratulations, you'd be a great fit" and can save a seat.
+   Copy rules: Kayla's voice, first person, no em dashes, no invented claims.
+   ===================================================================== */
+window.APPLY = {
+  guide: "/assets/pdfs/Biblical-Eating-Foundation-Guide.pdf",
+  /* smaller products, shown on the not-a-fit pages (same links as the free guide's last page) */
+  products: {
+    ebook:   { title: "Eat Like the Bible", tag: "The ebook", price: "$27", note: "Instant download", url: "https://kayla-bundy.vercel.app/eat-like-the-bible", button: "Get the ebook",
+               body: "My guide to the foods God calls good. You'll know exactly what to put on your plate and why He made it, so you stop second guessing every bite." },
+    academy: { title: "The Biblical Eating Academy", tag: "My private community", price: "$50 a month", note: "Your first 7 days are free", url: "https://www.skool.com/understanding-the-bible-8591/about", button: "Start my free week",
+               body: "Daily encouragement and women walking the same road, inside my community on Skool. It's where biblical eating stops being something you try and becomes your normal." },
+    bundle:  { title: "The Masterclass Bundle", tag: "Best value", price: "$147", note: "Eat Like the Bible ($27) included free", url: "https://buy.stripe.com/7sY7sK59TfhP2py5oO9AA04", button: "Get the bundle",
+               body: "My Biblical Eating Mastermind plus the ebook. Go from knowing the foods to living the whole framework, so the change actually lasts." }
+  },
+  /* real testimonials, shared with permission (initials and state only) */
+  reviews: [
+    ["Having a plan set and laid out for me is what I knew I needed.", "A.R.", "California"],
+    ["My husband LOVED the shakshuka and said to add it to the rotation.", "S.B.", "Illinois"],
+    ["It's a great way to get closer to God while learning a whole new relationship with food that will change your life.", "C.P.", "North Carolina"]
+  ],
+  photos: [["/assets/kayla/f-dragon-800.webp", "A dragon fruit bowl with berries and nuts"], ["/assets/kayla/f-board-800.webp", "A board of foods God calls good"]],
+  instagram: "https://ig.me/m/kaylabundyofficial",
+  terms: "/terms/",
+  consent: "By applying you agree that Kayla and her team can contact you by text, email or Instagram about your application, the 40-Day Family Table and the Biblical Eating Academy. Unsubscribe or reply STOP anytime.",
+  /* what she gets (same values as the sales page) */
+  value: [
+    ["Week one kitchen reset", "Clear out what's working against you and restock with what God called good.", 99],
+    ["Weekly family meal plans and grocery lists", "Dinner is decided before Monday. You just shop the list.", 149],
+    ["A weekly prep-day plan", "One session on the weekend and your week is ready.", 119],
+    ["Swaps your husband and kids will actually eat", "Real meals for the whole table, not diet food.", 79],
+    ["Little Learners lessons for your kids", "They learn why God made food the way He did, so they're on your team.", 49],
+    ["Daily Godly affirmations and a weekly family table devotional", "Your table becomes the place your family meets God.", 59],
+    ["Recipe library", "Meals you'll keep making long after day 40.", 199],
+    ["Weekly check-ins and a private group chat with me", "You won't be doing this alone. I'm with you every week.", 249]
+  ],
+  academy: ["The Biblical Eating Academy, included", "My private community on Skool, for your whole 40 days.", "$50 a month value"],
+  ebook: ["Eat Like the Bible ebook, free", "Start before January 1.", "$27 value"],
+  promise: "Do your weekly check-ins and stay in the group chat. If your family isn't eating at least 5 biblical meals a week by day 21, you join the next group free.",
+  questions: [
+    { key: "table", q: "Who sits down to dinner at your house?", opts: [
+      ["me", "Just me right now"], ["couple", "Me and my husband"], ["family", "My husband, me and our kids"],
+      ["kids", "Me and my kids"], ["big", "A full house (grandparents, cousins, the works)"] ] },
+    { key: "dinners", q: "How do most weeknight dinners happen right now?", opts: [
+      ["scratch", "I cook from scratch most nights"], ["mix", "I cook some nights, and takeout or boxes fill the rest"],
+      ["fastest", "Whatever's fastest, most nights"], ["separate", "Everyone ends up eating something different"],
+      ["fivepm", "I don't know what's for dinner until about 5pm"] ] },
+    { key: "tried", q: "Have you tried to change the way your family eats before?", opts: [
+      ["nostick", "Yes, a few times, and it didn't stick"], ["onlyme", "Yes, it worked for me but not for the rest of them"],
+      ["first", "Not really, this would be my first real try"], ["deeper", "We already eat pretty well and I want to go deeper"] ] },
+    { key: "whynow", q: "What's making you want to start now?", opts: [
+      ["newyear", "It's a new year and I want us to start it right"], ["health", "My health or energy has been off"],
+      ["example", "My kids are watching and I want to set the example"], ["faith", "I want God to be part of how we eat"],
+      ["food", "I want us off the processed, boxed stuff for good"], ["over", "I'm tired of starting over"] ] },
+    { key: "start", q: "We all start together on January 1. Does that work for you?", opts: [
+      ["yes", "Yes, I'm in for January 1"], ["later", "I'd need to start later"] ] },
+    { key: "checkin", q: "The moms who see the biggest change do their weekly check-in and show up in the group chat. Can you do that?", opts: [
+      ["in", "Yes, count me in"], ["try", "I'll do my best"] ] },
+    { key: "invest", q: "How much are you ready to put into your family's health right now?", opts: [
+      ["u250", "Under $250"], ["250", "$250 to $750"], ["750", "$750 to $1,000"], ["1000", "$1,000 or more"] ] }
+  ]
+};
+</script>
+
+<style>
+:root{
+  --espresso:#3D2E1E; --cream:#FAF8F4; --gold:#C9A96E; --gold-ink:#8A6B37; --linen:#F3EDE3; --white:#FFFEFB;
+  --muted:#76664F; --rule:#E7DECF; --err:#A4442F;
+  --serif:"Playfair Display", Georgia, serif; --sans:"Jost", "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--cream); color:var(--espresso); font-family:var(--sans); font-weight:300; font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh}
+img{max-width:100%; display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif); font-style:italic; font-weight:400; margin:0; line-height:1.15}
+.k{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold-ink); font-weight:500; margin:0 0 12px}
+.wrap{max-width:620px; margin:0 auto; padding:0 22px}
+.btn{display:inline-flex; align-items:center; justify-content:center; min-height:56px; padding:0 30px; border-radius:30px; border:0; background:var(--gold); color:var(--espresso); font:500 16px var(--sans); letter-spacing:.03em; text-decoration:none; cursor:pointer; text-align:center}
+.btn.block{display:flex; width:100%}
+.btn.dark{background:var(--espresso); color:var(--cream)}
+.btn.line{background:transparent; border:1px solid var(--gold); color:var(--espresso)}
+.btn:disabled{opacity:.5; cursor:default}
+.top{display:flex; justify-content:space-between; align-items:center; padding:18px 22px; max-width:620px; margin:0 auto; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+.top b{font-family:var(--serif); font-style:italic; text-transform:none; letter-spacing:0; font-size:18px; font-weight:400; color:var(--espresso)}
+.bar{height:3px; background:var(--rule); max-width:576px; margin:0 auto; border-radius:3px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:var(--gold); transition:width .45s ease}
+.screen{display:none; padding:34px 0 60px; animation:in .45s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){.screen{animation:none}.bar i{transition:none}}
+
+/* intro */
+.hero-photo{border-radius:20px; overflow:hidden; aspect-ratio:4/3; margin:0 0 26px; background:var(--linen)}
+.hero-photo img{width:100%; height:100%; object-fit:cover; object-position:center 30%}
+.intro h1{font-size:clamp(32px, 7vw, 44px); margin-bottom:14px}
+.intro p.lead{font-size:18px; margin:0 0 22px}
+.checks{list-style:none; padding:0; margin:0 0 26px}
+.checks li{position:relative; padding-left:28px; margin:0 0 10px}
+.checks li:before{content:""; position:absolute; left:0; top:.55em; width:14px; height:8px; border-left:2px solid var(--gold); border-bottom:2px solid var(--gold); transform:rotate(-45deg)}
+.meta{font-size:14px; color:var(--muted); text-align:center; margin:14px 0 0}
+
+/* questions */
+.qn{font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-ink); margin:0 0 10px}
+.q h2{font-size:clamp(26px, 5.6vw, 34px); margin:0 0 22px}
+.opt{display:block; width:100%; text-align:left; background:var(--white); border:1px solid var(--rule); border-radius:16px; padding:16px 18px; margin:0 0 10px; font:400 16.5px/1.45 var(--sans); color:var(--espresso); cursor:pointer; transition:border-color .2s, background .2s}
+@media (hover:hover){.opt:hover{border-color:var(--gold)}}
+.opt.sel{border-color:var(--gold); background:#FBF5EA; box-shadow:inset 3px 0 0 var(--gold)}
+textarea, input{width:100%; border:1px solid var(--rule); border-radius:14px; background:var(--white); padding:14px 16px; font:400 16.5px var(--sans); color:var(--espresso)}
+textarea{min-height:120px; resize:vertical}
+textarea:focus, input:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold)}
+.hint{font-size:14px; color:var(--muted); margin:8px 0 18px}
+.nav{display:flex; gap:12px; align-items:center; margin-top:18px}
+.back{background:none; border:0; color:var(--muted); font:400 15px var(--sans); text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:10px 4px}
+
+/* form */
+.field{margin:0 0 14px}
+.field label{display:block; font-size:14px; font-weight:500; margin:0 0 6px}
+.field label small{font-weight:300; color:var(--muted)}
+.fgroup{margin:22px 0 4px; font-family:var(--serif); font-style:italic; font-size:21px}
+.fnote{margin:0 0 12px; font-size:14px; color:var(--muted)}
+.pre{position:relative}.pre span{position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--muted)}.pre input{padding-left:32px}
+.err{display:none; color:var(--err); font-size:14px; margin:6px 0 0}
+.field.bad input{border-color:var(--err)}
+.field.bad .err{display:block}
+#eitherErr{display:none; color:var(--err); font-size:14px; margin:0 0 14px}
+.consent{font-size:12.5px; color:var(--muted); line-height:1.5; margin:16px 0 0}
+
+/* reviewing */
+.reviewing{text-align:center; padding:80px 0}
+.dots{display:flex; gap:8px; justify-content:center; margin:22px 0 0}
+.dots i{width:9px; height:9px; border-radius:50%; background:var(--gold); animation:dot 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25; transform:scale(.8)} 50%{opacity:1; transform:none}}
+
+/* results */
+.res h1{font-size:clamp(32px, 7vw, 44px); margin:0 0 14px}
+.res p.lead{font-size:18px}
+.told{background:var(--linen); border-radius:18px; padding:20px 22px; margin:24px 0}
+.told p{margin:0 0 10px}.told p:last-child{margin:0}
+.told b{font-weight:500}
+.next{counter-reset:n; list-style:none; padding:0; margin:0 0 28px}
+.next li{counter-increment:n; position:relative; padding-left:44px; margin:0 0 14px}
+.next li:before{content:counter(n); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%; background:var(--espresso); color:var(--cream); font:500 14px/30px var(--sans); text-align:center}
+.price{background:var(--espresso); color:var(--cream); border-radius:22px; padding:28px 24px; text-align:center; margin:0 0 18px}
+.price .k{color:var(--gold)}
+.price .was{text-decoration:line-through; opacity:.6; font-size:18px}
+.price .now{font-family:var(--serif); font-size:56px; line-height:1; margin:6px 0 4px}
+.price .ends{font-size:14px; color:#E4D8C4; margin:0 0 20px}
+.price .plan{font-size:15px; margin:14px 0 0}
+.price .plan a{color:var(--gold)}
+.price .small{font-size:12.5px; color:#E4D8C4; margin:14px 0 0}
+.price .small a{color:#E4D8C4}
+.ask{text-align:center; font-size:15px; margin:0}
+.ask a{color:var(--gold-ink); font-weight:500}
+.who{display:flex; align-items:center; gap:14px; margin:0 0 18px}
+.who img{width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:center 20%; border:2px solid var(--gold)}
+.who .k{margin:0}.who .k span{color:var(--muted); letter-spacing:.08em; text-transform:none; font-weight:400; font-size:14px}
+.offer{background:var(--white); border:1px solid var(--rule); border-radius:18px; padding:20px 22px; margin:22px 0}
+.offer h3{font-size:22px; margin:0 0 8px}
+.offer p{margin:0 0 14px}
+.sh{font-size:24px; margin:30px 0 12px}
+.stack{list-style:none; padding:0; margin:0; border-top:1px solid var(--espresso)}
+.stack li{display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid var(--rule)}
+.stack b{display:block; font-weight:500}
+.stack span{display:block; font-size:15px; color:var(--muted); margin-top:2px}
+.stack em{font-style:normal; font-family:var(--serif); font-size:20px; color:var(--gold-ink); white-space:nowrap}
+.promise{background:var(--linen); border-radius:18px; padding:20px 22px; margin:26px 0}
+.promise p{margin:0}
+.price .yours{margin:4px 0 0; font-size:15px; color:#E4D8C4}
+.pics{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:24px 0 6px}
+.pics img{width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:14px; display:block}
+.revs{display:grid; gap:12px}
+.revs figure{margin:0; background:var(--linen); border-radius:16px; padding:18px 20px}
+.revs blockquote{margin:0; font-family:var(--serif); font-style:italic; font-size:19px; line-height:1.35}
+.revs figcaption{margin-top:8px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+.prod{border:1px solid var(--rule); border-radius:18px; padding:20px 22px; margin:16px 0}
+.prod.first{border-color:var(--gold-ink); border-width:2px}
+.prod h3{margin:4px 0 8px}
+.prod p{margin:0 0 10px}
+.prod .pp b{font-family:var(--serif); font-size:24px; font-weight:400; margin-right:6px}
+.prod .pp span{font-size:14px; color:var(--muted)}
+.foot{text-align:center; font-size:12.5px; color:var(--muted); padding:24px 0 40px}
+.foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="top"><b>Kayla Bundy</b><span>Founding families</span></div>
+<div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+<main class="wrap" id="app">
+  <section class="screen intro on" id="s-intro">
+    <div class="hero-photo"><img src="/assets/kayla/f-wide-800.webp" srcset="/assets/kayla/f-wide-800.webp 800w, /assets/kayla/f-wide-1200.webp 1200w" sizes="(min-width:640px) 576px, 100vw" alt="A family table set with bread, eggs, berries and fresh food"></div>
+    <p class="k">The 40-Day Family Table &middot; Starts January 1</p>
+    <h1>New year, new table. Want one of the 20 family spots?</h1>
+    <p class="lead">Hey love! On January 1, twenty families are starting the year eating God&rsquo;s way together, and I&rsquo;d love yours to be one of them.</p>
+    <p class="lead">This is about leaving the old way behind. The boxes, the drive-thru, the cravings that run your whole day. Food a factory made instead of food God made. We let go of all of it and build a healthier way forward, together, and closer to Him.</p>
+    <p class="lead">And I plan the whole thing for you. Every week you get the meals, the grocery list and the prep day, so all you have to do is show up and cook. Your kids learn how to take care of their own bodies, and you get to lead them there.</p>
+    <p class="lead">I&rsquo;m keeping it to 20 because I&rsquo;m in the group chat with every family myself. Answer a few questions and I&rsquo;ll tell you right away if it&rsquo;s a fit.</p>
+    <button class="btn block" id="go">Let&rsquo;s see if it&rsquo;s a fit</button>
+    <p class="meta">About 2 minutes</p>
+  </section>
+  <div id="qs"></div>
+  <section class="screen" id="s-form">
+    <p class="qn">Last thing</p>
+    <div class="q"><h2>Where can I reach you?</h2></div>
+    <form id="form" novalidate>
+      <div class="field" data-key="name"><label for="f-name">First name</label><input id="f-name" autocomplete="given-name" required><p class="err">Add your first name.</p></div>
+      <p class="fgroup">Let&rsquo;s keep in touch &#129293;</p>
+      <p class="fnote">Your phone number or email, whichever you prefer.</p>
+      <div class="field" data-key="whatsapp"><label for="f-whatsapp">Phone number</label><input id="f-whatsapp" type="tel" autocomplete="tel"><p class="err">That number doesn&rsquo;t look right.</p></div>
+      <div class="field" data-key="email"><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email"><p class="err">That email doesn&rsquo;t look right.</p></div>
+      <p id="eitherErr">Add your phone number or your email so I can reach you.</p>
+      <div class="field" data-key="instagram"><label for="f-instagram">Instagram <small>optional</small></label><div class="pre"><span>@</span><input id="f-instagram" autocomplete="off"></div></div>
+      <button class="btn block" id="submit" type="submit">Send my answers</button>
+      <p class="consent" id="consent"></p>
+      <p class="err" id="sendErr" style="text-align:center"></p>
+    </form>
+    <div class="nav"><button class="back" data-back type="button">Back</button></div>
+  </section>
+  <section class="screen reviewing" id="s-review">
+    <h2>Reading your answers</h2>
+    <div class="dots"><i></i><i></i><i></i></div>
+  </section>
+  <section class="screen res" id="s-fit"></section>
+  <section class="screen res" id="s-notfit"></section>
+</main>
+<footer class="foot">&copy; Kayla Bundy &middot; <a href="/terms/">Terms and privacy</a></footer>
+
+<script>
+(() => {
+  const A = window.APPLY, O = window.OFFER, $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
+  const T = window.XPLRTrack ? XPLRTrack.init({ site: "kayla" }) : { step(){}, scan(){}, whenSeen(){} };
+  T.step("apply_land");
+  const q = new URLSearchParams(location.search);
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch(e){ return {}; } };
+  const urlSrc = q.get("src") || q.get("utm_source");
+  if (urlSrc) try { localStorage.setItem("ica-src-kayla", JSON.stringify({ src: urlSrc.slice(0, 60) })); } catch(e){}
+  const src = (urlSrc || read("ica-src-kayla").src || "direct").slice(0, 60);
+  try { if (O.early && q.get("access") === O.early.code) localStorage.setItem("ft-access", O.early.code); } catch(e){}
+  $("consent").textContent = A.consent;
+
+  /* screens */
+  const QS = A.questions, total = QS.length + 1, ans = {};
+  $("qs").innerHTML = QS.map((x, i) => `
+    <section class="screen q" id="s-q${i}">
+      <p class="qn">Question ${i + 1} of ${QS.length}</p>
+      <h2>${esc(x.q)}</h2>
+      ${x.text ? `<textarea id="t-${x.key}" maxlength="600" placeholder="Type here"></textarea><p class="hint">${esc(x.hint || "")}</p>
+        <div class="nav"><button class="btn" data-next="${i}" type="button">Continue</button><button class="back" data-back type="button">Back</button></div>`
+      : x.opts.map(([v, t]) => `<button class="opt" type="button" data-q="${i}" data-v="${v}">${esc(t)}</button>`).join("") + `<div class="nav"><button class="back" data-back type="button">Back</button></div>`}
+    </section>`).join("");
+  const order = ["s-intro", ...QS.map((_, i) => "s-q" + i), "s-form"];
+  let at = 0;
+  const show = (id, step) => {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+    if (typeof step === "number") $("bar").style.width = Math.round(step / total * 100) + "%";
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  };
+  const go = i => { at = i; show(order[i], i); };
+  $("go").onclick = () => { T.step("apply_start"); go(1); };
+  document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => go(Math.max(0, at - 1)));
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.q, x = QS[i];
+    document.querySelectorAll(`.opt[data-q="${i}"]`).forEach(o => o.classList.toggle("sel", o === b));
+    ans[x.key] = b.dataset.v; T.step("apply_q" + (i + 1), { v: b.dataset.v }, true);
+    setTimeout(() => { go(i + 2); if (i + 2 === order.length - 1) T.step("apply_form"); }, 220);
+  });
+  document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.next, x = QS[i]; ans[x.key] = $("t-" + x.key).value.trim();
+    T.step("apply_q" + (i + 1), null, true); go(i + 2);
+  });
+
+  /* fit rules: can't start January 1, or under $250 to invest = not this round */
+  const verdict = () => {
+    const why = [];
+    if (ans.start === "later") why.push("start");
+    if (ans.invest === "u250") why.push("invest");
+    return why;
+  };
+  const label = (key, v) => { const x = QS.find(y => y.key === key); if (!x) return ""; if (x.text) return v || ""; const o = (x.opts || []).find(([k]) => k === v); return o ? o[1] : ""; };
+
+  /* submit */
+  const clean = v => v.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, "").replace(/^@+/, "").replace(/\s+/g, "");
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    const d = { name: $("f-name").value.trim(), whatsapp: $("f-whatsapp").value.trim(), email: $("f-email").value.trim(), instagram: clean($("f-instagram").value) };
+    let ok = true;
+    const bad = (k, b) => { document.querySelector(`.field[data-key="${k}"]`).classList.toggle("bad", !!b); if (b) ok = false; };
+    bad("name", !d.name);
+    bad("whatsapp", d.whatsapp && d.whatsapp.replace(/\D/g, "").length < 7);
+    bad("email", d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email));
+    const none = !d.whatsapp && !d.email; $("eitherErr").style.display = none ? "block" : "none"; if (none) ok = false;
+    if (!ok) return;
+    const why = verdict(), fit = !why.length;
+    const answers = QS.map((x, i) => ({ n: i + 1, question: x.q, answer: label(x.key, ans[x.key]) || (x.text ? "(skipped)" : "") }));
+    const body = {
+      coach: "kayla", assessment: "apply", assessment_title: "Founding family application",
+      pattern: fit ? "fit" : "notfit",
+      pattern_label: fit ? "Application: great fit" : "Application: not this round (" + why.map(w => w === "start" ? "can’t start Jan 1" : "under $250").join(", ") + ")",
+      picks: Object.assign({}, ans), answers,
+      lead: d, meta: { src, ref: document.referrer || "", page: location.href, ua: navigator.userAgent, funnel: "apply", notfit: why.join(",") }
+    };
+    $("submit").disabled = true; $("sendErr").style.display = "none";
+    show("s-review", total);
+    const wait = new Promise(r => setTimeout(r, 1600));
+    let id = null;
+    try {
+      const r = await fetch("/.netlify/functions/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Something went wrong");
+      id = j.id;
+    } catch (err) {
+      await wait; $("submit").disabled = false; go(order.length - 1);
+      $("sendErr").textContent = (err && err.message ? err.message + ". " : "") + "Please try again."; $("sendErr").style.display = "block"; return;
+    }
+    try { localStorage.setItem("ica-lead-kayla", JSON.stringify({ name: d.name, email: d.email, whatsapp: d.whatsapp })); if (id) localStorage.setItem("ica-leadid-kayla", id); } catch(e){}
+    T.step("apply_submit", { fit: fit ? "yes" : "no", src }, true);
+    T.step(fit ? "apply_fit" : "apply_notfit", { why: why.join(",") }, true);
+    await wait;
+    fit ? showFit(d) : showNotFit(d, why);
+  };
+
+  const first = n => { const f = String(n || "").trim().split(/\s+/)[0] || ""; return f ? f.charAt(0).toUpperCase() + f.slice(1) : ""; };
+  const markLead = (ev, extra) => { let id = null; try { id = localStorage.getItem("ica-leadid-kayla"); } catch(e){} if (!id) return;
+    const body = JSON.stringify(Object.assign({ coach: "kayla", id, ev }, extra || {}));
+    try { if (!navigator.sendBeacon || !navigator.sendBeacon("/.netlify/functions/mark", new Blob([body], { type: "application/json" }))) fetch("/.netlify/functions/mark", { method: "POST", body, keepalive: true }); } catch(e){} };
+
+  /* current price step (same rules as the sales page) */
+  const step = () => {
+    const now = Date.now();
+    let steps = O.steps.map(s => ({ ...s, t: Date.parse(s.ends) }));
+    let early = false; try { early = !!O.early && localStorage.getItem("ft-access") === O.early.code; } catch(e){}
+    if (early && Date.parse(O.early.ends) > now) steps = [{ ...O.early, t: Date.parse(O.early.ends) }].concat(steps.filter(s => s.t > Date.parse(O.early.ends)));
+    return steps.find(s => s.t > now) || null;
+  };
+  const money = v => "$" + Number(v).toLocaleString("en-US");
+  const endsText = s => new Date(s.ends).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
+  const live = u => u && !/^PASTE_/.test(u);
+  const checkoutUrl = (u, promo, email) => { if (!live(u)) return null;
+    try { const x = new URL(u); x.searchParams.set("client_reference_id", (src + "_apply").replace(/[^\w-]/g, "").slice(0, 200)); if (email) x.searchParams.set("prefilled_email", email); if (promo) x.searchParams.set("prefilled_promo_code", promo); return x.toString(); } catch(e){ return u; } };
+
+  function showFit(d){
+    const n = first(d.name), cur = step(), total = A.value.reduce((t, v) => t + v[2], 0);
+    const nextStep = cur ? O.steps.find(x => Date.parse(x.ends) > Date.parse(cur.ends)) : null;
+    const left = cur ? Math.max(0, Math.ceil((Date.parse(cur.ends) - Date.now()) / 864e5)) : 0;
+    const full = cur && checkoutUrl(cur.url, cur.promo, d.email), planU = cur && cur.planUrl && checkoutUrl(cur.planUrl, "", d.email);
+    const price = cur ? `
+      <div class="price" id="priceCard">
+        <p class="k">Total value ${money(total)}</p>
+        <p class="yours">Yours for</p>
+        <div class="now">$${cur.price}</div>
+        <p class="ends">${nextStep ? `${esc(cur.label)} ends ${esc(endsText(cur))}. After that it goes up to $${nextStep.price}.` : `Doors close ${esc(endsText(cur))}.`}${left ? ` That's ${left} ${left === 1 ? "day" : "days"} from now.` : ""}</p>
+        ${full ? `<a class="btn block" data-plan="0" href="${esc(full)}">Claim my family&rsquo;s spot</a>` : `<a class="btn block" aria-disabled="true">Checkout opens soon</a>`}
+        ${planU ? `<p class="plan">Or <a data-plan="1" href="${esc(planU)}">${esc(cur.plan)}</a></p>` : ""}
+        <p class="small">All sales final, backed by the Family Table Promise. <a href="${A.terms}">Terms</a></p>
+      </div>`
+      : `<div class="price"><h3 style="color:var(--cream)">${esc(O.closed.title)}</h3><p class="ends">${esc(O.closed.body)}</p><a class="btn block" href="${esc(O.closed.url)}" target="_blank" rel="noopener">${esc(O.closed.button)}</a></div>`;
+    const bonus = [A.academy].concat(cur && cur.bonus === "ebook" ? [A.ebook] : []);
+    $("s-fit").innerHTML = `
+      <div class="who"><img src="/assets/kayla/about-480.webp" alt="Kayla Bundy"><p class="k">You&rsquo;re in<br><span>From Kayla</span></p></div>
+      <h1>Congratulations${n ? " " + esc(n) : ""}, you&rsquo;ve been accepted.</h1>
+      <p class="lead">I read your answers and you&rsquo;re exactly the kind of family I made this for. Here&rsquo;s everything you&rsquo;re getting.</p>
+      <div class="told">
+        <p class="k" style="margin-bottom:8px">What you told me</p>
+        ${ans.dinners ? `<p>Dinner right now: &ldquo;${esc(label("dinners", ans.dinners))}.&rdquo;</p>` : ""}
+        ${ans.whynow ? `<p>Why now: &ldquo;${esc(label("whynow", ans.whynow))}.&rdquo;</p>` : ""}
+        <p>Forty days is plenty to change that, and I&rsquo;ll be right there with you.</p>
+      </div>
+      <div class="pics">${A.photos.map(([u, a]) => `<img src="${u}" alt="${esc(a)}" loading="lazy">`).join("")}</div>
+      <h3 class="sh">Everything you get</h3>
+      <ul class="stack">${A.value.map(([t, b, v]) => `<li><div><b>${esc(t)}</b><span>${esc(b)}</span></div><em>${money(v)}</em></li>`).join("")}</ul>
+      <h3 class="sh">Plus</h3>
+      <ul class="stack">${bonus.map(([t, b, v]) => `<li><div><b>${esc(t)}</b><span>${esc(b)}</span></div><em>${esc(v)}</em></li>`).join("")}</ul>
+      <h3 class="sh">From women already eating this way</h3>
+      <div class="revs">${A.reviews.map(([q, w, st]) => `<figure><blockquote>&ldquo;${esc(q)}&rdquo;</blockquote><figcaption>${esc(w)} &middot; ${esc(st)}</figcaption></figure>`).join("")}</div>
+      <div class="promise"><p class="k">The Family Table Promise</p><p>${esc(A.promise)}</p></div>
+      ${price}
+      <h3 class="sh">What happens after you join</h3>
+      <ol class="next">
+        <li>Your welcome page opens right away, with the invite to our group chat.</li>
+        <li>On January 1 we start together with your week-one kitchen reset.</li>
+        <li>Every meal is planned for you. You just show up and cook.</li>
+      </ol>
+      <p class="ask">Got a question first? <a href="${esc(A.instagram)}" target="_blank" rel="noopener" data-dm>DM me</a> and I&rsquo;ll answer it myself.</p>`;
+    show("s-fit", total);
+    $("s-fit").querySelectorAll("a[data-plan]").forEach(a => a.addEventListener("click", () => {
+      const plan = +a.dataset.plan;
+      try { localStorage.setItem("ft-tier", cur ? cur.id : ""); localStorage.setItem("ft-plan", String(plan)); } catch(e){}
+      T.step(plan ? "plan_click" : "checkout_click", { tier: cur ? cur.id : "", from: "apply" }, true);
+      markLead("checkout_click", { tier: cur ? cur.id : "", plan });
+    }));
+    $("s-fit").querySelectorAll("[data-dm]").forEach(a => a.addEventListener("click", () => { T.step("dm_click", { from: "apply" }, true); markLead("dm_click"); }));
+  }
+
+  function showNotFit(d, why){
+    const n = first(d.name), money = why.includes("invest"), timing = why.includes("start") && !money, P = A.products;
+    const order = timing ? ["academy", "bundle", "ebook"] : ["ebook", "academy", "bundle"];
+    const card = (k, i) => { const x = P[k]; return `<div class="prod${i === 0 ? " first" : ""}">
+        <p class="k">${i === 0 ? "Start here" : esc(x.tag)}</p>
+        <h3>${esc(x.title)}</h3>
+        <p>${esc(x.body)}</p>
+        <p class="pp"><b>${esc(x.price)}</b> <span>${esc(x.note)}</span></p>
+        <a class="btn block${i === 0 ? "" : " line"}" href="${esc(x.url)}" target="_blank" rel="noopener" data-prod="${k}">${esc(x.button)}</a>
+      </div>`; };
+    $("s-notfit").innerHTML = `
+      <div class="who"><img src="/assets/kayla/about-480.webp" alt="Kayla Bundy"><p class="k">Thank you<br><span>From Kayla</span></p></div>
+      <h1>${timing ? `Thank you${n ? ", " + esc(n) : ""}. The timing&rsquo;s just a little off.` : `Thank you${n ? ", " + esc(n) : ""}. This group isn&rsquo;t the right fit just yet.`}</h1>
+      <p class="lead">${timing
+        ? "This group all starts together on January 1, so I&rsquo;m keeping the spots for moms who can jump in then. I&rsquo;ve saved your answers and I&rsquo;ll let you know the minute the next group opens."
+        : "And that&rsquo;s okay. You don&rsquo;t need the full program to start feeding your family God&rsquo;s way. I&rsquo;ve saved your answers and I&rsquo;ll let you know when the next group opens."}</p>
+      <p class="lead">${timing
+        ? "You don&rsquo;t have to wait until then to start, though. Here&rsquo;s where I&rsquo;d begin, so you&rsquo;re ready when your spot comes up."
+        : "Here&rsquo;s where I&rsquo;d start. Each one is a smaller step, and every one of them moves your table in the right direction."}</p>
+      ${order.map(card).join("")}
+      <p class="ask">Not sure which one fits? <a href="${esc(A.instagram)}" target="_blank" rel="noopener" data-dm>DM me</a> and I&rsquo;ll point you to the right one.</p>
+      <p class="ask" style="margin-top:6px">Or start free with <a href="${esc(A.guide)}" target="_blank" rel="noopener" data-guide>my Biblical Eating Foundation Guide</a>.</p>`;
+    show("s-notfit", total);
+    const g = $("s-notfit").querySelector("[data-guide]"); if (g) g.addEventListener("click", () => T.step("guide_click", { from: "apply" }, true));
+    $("s-notfit").querySelectorAll("[data-prod]").forEach(a => a.addEventListener("click", () => { T.step("products_click", { from: "apply", product: a.dataset.prod }, true); markLead("products_click", { product: a.dataset.prod }); }));
+    $("s-notfit").querySelectorAll("[data-dm]").forEach(a => a.addEventListener("click", () => { T.step("dm_click", { from: "apply" }, true); markLead("dm_click"); }));
+  }
+  /* test hook used by the offline review file only */
+  window.__ap = { result(kind, d, picks) { Object.keys(ans).forEach(k => delete ans[k]); Object.assign(ans, picks || {}); kind === "fit" ? showFit(d) : showNotFit(d, kind === "both" ? ["start", "invest"] : [kind]); }, restart() { go(0); }, questions: QS };
+})();
+</script>
+</body>
+</html>

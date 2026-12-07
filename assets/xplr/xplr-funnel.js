@@ -14,6 +14,7 @@
                    { title:"By result", key:"p.r", label: v => v, cols:[...] } ],
      tops: [ { title:"Most opened causes", event:"cause_open", by:"p.r", label:(k, by) => by + " · " + k } ],
      note: "Optional line under everything.",
+     within: ["event", ...]                       // optional: only count visits that include one of these events
      who: e => [...] or null                      // optional: names for a step; rows with names become tappable
      onPick: (e, label) => {}                     // optional: called when a tappable row is tapped
    })
@@ -87,7 +88,7 @@
 
     function draw(F) {
       const [d0, d1] = span();
-      const all = (F.sessions || []).filter(x => !x.d || (x.d >= d0 && x.d <= d1));
+      const all = (F.sessions || []).filter(x => (!x.d || (x.d >= d0 && x.d <= d1)) && (!cfg.within || cfg.within.some(e => has(x, e))));   // within: only visits that hit one of these events (keeps one page's visits out of another page's funnel)
       const srcs = [...new Set(all.map(x => x.src || "direct"))].sort();
       const S = all.filter(x => (!view.src || (x.src || "direct") === view.src) && (!view.dev || x.dev === view.dev));
       const R = S.map(reach);

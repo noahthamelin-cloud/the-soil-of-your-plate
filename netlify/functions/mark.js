@@ -1,8 +1,8 @@
 // Marks a quiz lead when she clicks through to the 40-Day Family Table, reaches checkout, or pays.
 // Called by the quiz results page, the sales page and the welcome page with the lead id the submit function returned.
-// Env: COACH_SLUG. Only these three events are accepted, and only for a lead that already exists.
+// Env: COACH_SLUG. Only the events in EVENTS are accepted, and only for a lead that already exists.
 const { getStore, connectLambda } = require("@netlify/blobs");
-const EVENTS = new Set(["results_click", "checkout_click", "paid", "dm_click", "vsl_play", "seen", "seen2", "watch", "watchtime"]);
+const EVENTS = new Set(["results_click", "checkout_click", "paid", "dm_click", "vsl_play", "seen", "seen2", "watch", "watchtime", "products_click"]);
 const res = (c, b) => ({ statusCode: c, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(b) });
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return res(405, { error: "POST only" });
@@ -37,8 +37,21 @@ exports.handler = async (event) => {
       if (i && (!row.furthest || i > row.furthest.i)) { row.furthest = { i, at: new Date().toISOString() }; await store.setJSON(id, row); }
       return res(200, { ok: true });
     }
+    if (ev === "products_click") {   // not-a-fit page: which smaller product she opened (ebook, academy, bundle)
+      const k = ["ebook", "academy", "bundle"].includes(p.product) ? p.product : "other";
+      row.products = Object.assign({}, row.products || {}); if (!row.products[k]) row.products[k] = new Date().toISOString();
+      row.events = row.events || {}; if (!row.events.products_click) row.events.products_click = row.products[k];
+      await store.setJSON(id, row); return res(200, { ok: true });
+    }
     row.events = row.events || {};
-    if (!row.events[ev]) { row.events[ev] = new Date().toISOString(); await store.setJSON(id, row); }
+    /* price step (bf, holiday, last, earlyaccess) and pay-in-full vs plan, for "package" and "cash collected" in the admin */
+    const TIERS = ["earlyaccess", "bf", "holiday", "last"];
+    const tier = TIERS.includes(String(p.tier || "")) ? String(p.tier) : "", plan = +p.plan === 1;
+    let changed = false;
+    if (ev === "checkout_click" && (tier || "plan" in p)) { row.checkout = { tier: tier || (row.checkout || {}).tier || "", plan, at: new Date().toISOString() }; changed = true; }
+    if (ev === "paid" && !row.purchase) { row.purchase = { tier: tier || (row.checkout || {}).tier || "", plan: "plan" in p ? plan : !!(row.checkout || {}).plan, payments: 1, by: "welcome", at: new Date().toISOString() }; changed = true; }
+    if (!row.events[ev]) { row.events[ev] = new Date().toISOString(); changed = true; }
+    if (changed) await store.setJSON(id, row);
     return res(200, { ok: true });
   } catch (e) { return res(502, { error: "Could not update" }); }
 };
