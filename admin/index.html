@@ -140,6 +140,7 @@ button.stat small{display:block; margin-top:6px; font-size:10.5px; letter-spacin
 .chip.warn{background:#F6E3D6;color:#8A4A2B;border-color:#E9C6AF}
 .reach{margin:10px 0 0;font-size:14px;color:var(--muted)}.reach b{color:var(--ink);font-weight:500}
 .journey{display:grid;gap:6px;margin:6px 0 0;font-size:14px}.journey span{color:var(--muted)}.journey span.done{color:var(--ink)}.journey small{color:var(--muted);margin-left:4px}
+.fsub{margin:-4px 0 8px;font-size:13.5px;color:var(--muted)}
 .fmsg{background:var(--sand,#F3EDE3);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin:6px 0 10px;white-space:pre-wrap}
 .controls input[type=date]{min-width:0}
 </style>
@@ -162,13 +163,30 @@ const SOIL_KEY = { "The path":"path", "Rocky ground":"rocky", "Thorns":"thorns",
 const FOLLOW = {
   fit: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I just saw your application for the 40-Day Family Table and I\u2019d love to have your family in the founding group. Do you have any questions before you save your seat?",
   notfit: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for applying for the 40-Day Family Table. I\u2019ll make sure you\u2019re one of the first to know when the next group opens. What would make the timing work better for you?",
-  rocky: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for taking my quiz. You said you start strong and then life knocks you off track, and I just want you to know you\u2019re not alone in that. I hear it every single day. Can I ask what usually throws you off? A busy week, cravings, or feeling like you\u2019re doing it on your own?",
-  thorns: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for taking my quiz. You mentioned time, money and a picky family get in the way, and honestly that\u2019s most of the moms I talk to. What\u2019s the hardest part for you right now, dinner time or the grocery store?",
-  path: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for taking my quiz. It sounds like food and faith haven\u2019t really been connected for you yet, and that\u2019s honestly such a beautiful place to start from. What made you curious to take it?",
-  good: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for taking my quiz. You\u2019ve clearly already built some great habits! Is your family on board with how you eat, or does it feel like you\u2019re doing it on your own?"
+  /* quiz leads: start a conversation, no link, no pitch. One easy question about her. */
+  rocky: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw your quiz come through. Starting strong and then life getting in the way is the thing I hear most, so you\u2019re in good company. What usually knocks you off track?",
+  thorns: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw your quiz come through. No time, a tight budget and a picky family is basically every mom I talk to. Which one is the hardest at your house right now?",
+  path: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw your quiz come through and I\u2019m so glad you took it. What made you curious about eating God\u2019s way?",
+  good: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw your quiz come through. You\u2019re already doing so much right! What\u2019s the one thing you\u2019d still love to change at your table?"
 };
-/* Send once she replies. Goes straight to the price section. */
-const SECOND = "That makes so much sense. This is exactly why I built the 40-Day Family Table. It starts January 1 and I\u2019d love to have your family in it. Here\u2019s everything: quiz.kaylabundy.com/family-table#join";
+/* Step 2, once she replies: keep the conversation going and ask permission before offering anything. */
+const SECOND = {
+  rocky: "That makes so much sense, and it\u2019s not a willpower thing. It\u2019s almost always a plan thing. Can I send you what I\u2019d start with if I were in your shoes?",
+  thorns: "I hear you, and you\u2019re definitely not the only one. The good news is it doesn\u2019t have to cost more or take longer. Can I send you what I\u2019d start with if I were in your shoes?",
+  path: "I love that. Honestly, that curiosity is the best place to start from. Can I send you what I\u2019d start with if I were in your shoes?",
+  good: "That\u2019s such a good thing to want. Usually it just takes the right next step, not a whole new plan. Can I send you what I\u2019d start with if I were in your shoes?",
+  fit: "That makes total sense. Want me to send you the link to save your family\u2019s seat, or would it help to talk it through first?",
+  notfit: "Totally understand. In the meantime, can I send you something small you can start with this week?"
+};
+/* Step 3, when she says yes: the offer. Quiz leads get the starter products first, the 40 days second. */
+const THIRD = {
+  quiz: "Here it is \ud83e\udd0d My Masterclass Bundle is where I\u2019d start. It\u2019s my Biblical Eating Mastermind plus my Eat Like the Bible ebook, so you know exactly what to eat and why: https://buy.stripe.com/7sY7sK59TfhP2py5oO9AA04 If you\u2019d rather start smaller, the ebook on its own is $27: https://kayla-bundy.vercel.app/eat-like-the-bible Want me to check in with you once you\u2019ve had a look?",
+  fit: "Here you go \ud83e\udd0d quiz.kaylabundy.com/family-table#join I can\u2019t wait to have your family at the table on January 1. Any questions at all, just message me here.",
+  notfit: "Here it is \ud83e\udd0d My Eat Like the Bible ebook is the easiest place to start: https://kayla-bundy.vercel.app/eat-like-the-bible And if you want the full framework, the Masterclass Bundle includes it: https://buy.stripe.com/7sY7sK59TfhP2py5oO9AA04 Want me to check in with you next week?"
+};
+const stepKey = l => isApp(l) ? (l.pattern === "fit" ? "fit" : "notfit") : (FOLLOW[l.pattern] ? l.pattern : (SOIL_KEY[l.pattern_label] || "rocky"));
+const secondText = l => SECOND[stepKey(l)] || SECOND.rocky;
+const thirdText = l => THIRD[isApp(l) ? stepKey(l) : "quiz"];
 /* ---------- Package and cash collected (prices from /assets/kayla/offer.js) ---------- */
 const O = window.OFFER || { steps: [] };
 const TIERS = [O.early, ...(O.steps || [])].filter(Boolean);
@@ -342,11 +360,12 @@ function mountFunnel(){
              { label:"Saw the price", step:"price_view", of:"sales_land" }, { label:"Clicked checkout", step:"checkout_click", of:"sales_land" }, { label:"Paid", step:"purchase", of:"sales_land" } ],
     /* The video sits beside the scroll, not in it: someone can scroll past without pressing play, so it is counted here and not in the drop-off list above. */
     engagement: { title:"The video, and everything else on the page", base:"sales_land", items:[
+      ["Saw the starter products (from the quiz)","products_view"], ["Opened a starter product (from the quiz)","products_click"], ["Opened the 40 days (from the quiz)","open_40"],
       ["Pressed play on the video","vsl_play"], ["Watched 25% of the video","vsl_25"], ["Watched half the video","vsl_50"],
       ["Watched 75% of the video","vsl_75"], ["Watched the video to the end","vsl_done"],
       ["Tapped DM me","dm_click"], ["Clicked a payment plan","plan_click"], ["Tapped a \u201cSave my seat\u201d button","join_scroll"],
       ["Opened a question","faq_open"], ["Read Kayla\u2019s story","story_view"], ["Reached the close","close_view"],
-      ["Reached the free guide at the bottom","later_view"], ["Downloaded the free guide","guide_click"], ["Used the gift note","gift_click"],
+      ["Reached the free guide at the bottom","later_view"], ["Downloaded the free guide","guide_click"], ["Saw the free guide pop-up","guide_pop_view"], ["Downloaded from the pop-up","guide_pop_click"], ["Used the gift note","gift_click"],
       ["Paid, then joined the group chat","join_chat"], ["Paid, then downloaded the ebook","ebook_download"], ["Paid, then saved the date","calendar_add"] ] },
     breakdowns: [
       { title:"By quiz result", key:"p.soil", label: soilName, cols:[["Visits","sales_land"],["Saw price","price_view"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] },
@@ -568,10 +587,12 @@ function openLead(id){
       ${stage(l) === "follow" || stage(l) === "followed" || !tracked(l) ? `<h3 style="margin-top:14px">Follow-up message</h3>
       <div class="furow">${l.followed_at ? `<span class="chip fu">\u2713 Followed up ${esc(fmt(l.followed_at))}</span><button class="btn ghost sm" id="followlead">Undo</button>` : `<button class="btn sm" id="followlead">Mark as followed up</button>`}</div>
       <p class="vialbl">How did you reach her?</p>
-      <div class="via">${VIA.map(([k, t]) => `<label><input type="checkbox" data-via="${k}" ${(l.followed_via || []).includes(k) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
+      <div class="via">${VIA.map(([k, t]) => `<label><input type="checkbox" data-via="${k}" ${(l.followed_via || []).includes(k) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><h3 style="margin-top:14px">1. Send this first</h3><p class="fsub">Just start a conversation. No link yet.</p><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
       <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.whatsapp ? `<a class="btn sm" href="${sms(l.whatsapp, followText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, followText(l))}">Email her</a>` : ""}${l.whatsapp ? `<a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Instagram DM</a>` : ""}</div>
-      <h3 style="margin-top:14px">When she replies, send this</h3><p class="fmsg" id="fmsg2">${esc(SECOND)}</p>
-      <div class="acts"><button class="btn sm" id="copyf2">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, SECOND)}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, SECOND)}">Email her</a>` : ""}</div>` : ""}
+      <h3 style="margin-top:14px">2. When she replies, send this</h3><p class="fmsg" id="fmsg2">${esc(secondText(l))}</p>
+      <div class="acts"><button class="btn sm" id="copyf2">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, secondText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, secondText(l))}">Email her</a>` : ""}</div>
+      <h3 style="margin-top:14px">3. When she says yes, send this</h3><p class="fmsg" id="fmsg3">${esc(thirdText(l))}</p>
+      <div class="acts"><button class="btn sm" id="copyf3">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, thirdText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, thirdText(l))}">Email her</a>` : ""}</div>` : ""}
     </section>
     ${scores.length ? `<section><h3>Scores</h3>${scores.map(([k,v]) => `<div class="meter"><div class="row"><b>${esc(k)}</b><span>${v}/100</span></div><div class="track ${v<40?"low":""}"><i style="width:${Math.max(v,3)}%"></i></div></div>`).join("")}</section>` : ""}
     ${(l.actions||[]).length ? `<section><h3>Steps she was given this week</h3><ol class="todo">${l.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ol></section>` : ""}
@@ -580,7 +601,8 @@ function openLead(id){
   document.getElementById("close").onclick = () => sheet.classList.remove("on");
   sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove("on"); };
   const cf = document.getElementById("copyf"); if (cf) cf.onclick = async () => { try { await navigator.clipboard.writeText(followText(l)); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
-  const cf2 = document.getElementById("copyf2"); if (cf2) cf2.onclick = async () => { try { await navigator.clipboard.writeText(SECOND); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
+  const cf2 = document.getElementById("copyf2"); if (cf2) cf2.onclick = async () => { try { await navigator.clipboard.writeText(secondText(l)); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
+  const cf3 = document.getElementById("copyf3"); if (cf3) cf3.onclick = async () => { try { await navigator.clipboard.writeText(thirdText(l)); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
   /* followed up: Kayla marks that she has messaged her */
   const fb = document.getElementById("followlead");
   if (fb) fb.onclick = async () => {
