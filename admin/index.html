@@ -205,10 +205,12 @@ const pkg = l => {
   const total = plan ? (t.planPay || 0) * (t.planCount || 3) : t.price, got = plan ? (t.planPay || 0) * pays : t.price;
   return { t, plan, pays, total, got, due: total - got, est, label: t.label + (plan ? ` plan (${pays} of ${t.planCount || 3})` : "") };
 };
-const followText = l => (FOLLOW[l.pattern] || FOLLOW[SOIL_KEY[l.pattern_label]] || FOLLOW.rocky).replace("{name}", String(l.name||"").trim().split(" ")[0] || "love");
+const followText = l => (ev(l).checkout_click && !ev(l).paid ? "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw you were about to save your family\u2019s seat for the 40-Day Family Table. Did something get in the way, or is there a question I can answer for you?" : FOLLOW[l.pattern] || FOLLOW[SOIL_KEY[l.pattern_label]] || FOLLOW.rocky).replace("{name}", String(l.name||"").trim().split(" ")[0] || "love");
 const ev = l => l.events || {};
 const tracked = l => l.created_at >= TRACK_FROM;
-const stage = l => ev(l).paid ? "paid" : ev(l).checkout_click ? "checkout" : l.followed_at ? "followed" : tracked(l) ? "follow" : "";
+/* Dec 22: a lead who reached checkout but didn't pay still needs a follow-up, so "followed" wins over "checkout" */
+const stage = l => ev(l).paid ? "paid" : l.followed_at ? "followed" : ev(l).checkout_click ? "checkout" : tracked(l) ? "follow" : "";
+const needsFollow = l => ["follow", "checkout"].includes(stage(l));
 const STAGE = { followed:["Followed up","fu"], paid:["Paid","paidc"], checkout:["Reached checkout","gold"], clicked:["Went to the 40 days",""], follow:["Follow up","warn"] };
 /* Sales page sections in page order, for "Furthest she read". Must match the list in family-table/index.html. */
 const SECTIONS2 = ["Her result", "What\u2019s really going on", "Why she\u2019s a fit", "The video", "Food photos", "Does this sound like your kitchen", "Testimonials", "What\u2019s it costing her", "Why 40 days", "What\u2019s inside", "Bonuses", "Price", "Kayla\u2019s story", "FAQ", "Final close", "Free guide at the bottom"];
@@ -284,7 +286,7 @@ const WHO = e => {
 const STATS = {
   all:      { title:"Leads in this range", f: l => true },
   checkout: { title:"Reached checkout", f: l => ev(l).checkout_click || ev(l).paid },
-  follow:   { title:"Need a follow-up", f: l => stage(l) === "follow", note:"Finished the quiz, didn\u2019t reach checkout, not followed up yet." },
+  follow:   { title:"Need a follow-up", f: needsFollow, note:"Not followed up yet, including anyone who reached checkout and didn\u2019t pay." },
   followed: { title:"Followed up", f: l => !!l.followed_at, det: l => "Followed up " + fmt(l.followed_at) + (viaText(l) ? " by " + viaText(l) : ""), sort: (a, b) => b.followed_at.localeCompare(a.followed_at) },
   dm:       { title:"Tapped DM me", f: l => ev(l).dm_click, det: l => "Tapped " + fmt(ev(l).dm_click) },
   watch:    { title:"Watched the video", f: l => (l.watchtime && l.watchtime.s) || (l.watched && l.watched.p), det: l => watchTime(l) || watched(l), sort: (a, b) => ((b.watchtime || {}).s || 0) - ((a.watchtime || {}).s || 0) },
@@ -409,7 +411,7 @@ const viaText = l => (l.followed_via || []).map(v => (VIA.find(x => x[0] === v) 
 const mail = (to, t) => "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Your quiz result") + "&body=" + encodeURIComponent(t);
 const filtered = () => data.leads.filter(l =>
   inRange(l.created_at) &&
-  (!view.status || (view.status === "apply" ? isApp(l) : view.status === "follow" ? stage(l) === "follow" : view.status === "clicked" ? ["clicked","checkout","paid"].includes(stage(l)) : stage(l) === view.status)) &&
+  (!view.status || (view.status === "apply" ? isApp(l) : view.status === "follow" ? needsFollow(l) : view.status === "checkout" ? (ev(l).checkout_click && !ev(l).paid) : view.status === "clicked" ? ["clicked","checkout","paid"].includes(stage(l)) : stage(l) === view.status)) &&
   (!view.assessment || l.assessment_id === view.assessment) &&
   (!view.pattern || l.pattern_label === view.pattern) &&
   (!view.q || [l.name,l.whatsapp,l.email,l.instagram,l.pattern_label,l.source].join(" ").toLowerCase().includes(view.q.toLowerCase())));
@@ -476,7 +478,7 @@ function renderApp(){
       ${data.leads.some(isApp) ? `<button class="stat" data-k="apply"><b>${data.leads.filter(l => inRange(l.created_at) && isApp(l)).length}</b><span>Applications \u00b7 ${data.leads.filter(l => inRange(l.created_at) && isApp(l) && l.pattern === "fit").length} great fit</span><small>See who \u203a</small></button>` : ""}
       <button class="stat" data-k="all"><b>${data.leads.filter(l => inRange(l.created_at)).length}</b><span>Leads in this range</span><small>See who \u203a</small></button>
       <button class="stat" data-k="checkout"><b>${(() => { const t = data.leads.filter(l => inRange(l.created_at) && tracked(l)); const c = t.filter(l => ev(l).checkout_click || ev(l).paid).length; return t.length ? Math.round(c/t.length*100) + "%" : "\u2013"; })()}</b><span>Reached checkout</span><small>See who \u203a</small></button>
-      <button class="stat" data-k="follow"><b>${data.leads.filter(l => inRange(l.created_at) && stage(l) === "follow").length}</b><span>Need a follow-up</span><small>See who \u203a</small></button>
+      <button class="stat" data-k="follow"><b>${data.leads.filter(l => inRange(l.created_at) && needsFollow(l)).length}</b><span>Need a follow-up</span><small>See who \u203a</small></button>
       <button class="stat" data-k="followed"><b>${data.leads.filter(l => inRange(l.created_at) && l.followed_at).length}</b><span>Followed up</span><small>See who \u203a</small></button>
       <button class="stat" data-k="dm"><b>${data.leads.filter(l => inRange(l.created_at) && ev(l).dm_click).length}</b><span>Tapped DM me</span><small>See who \u203a</small></button>
       ${(() => { const w = data.leads.filter(l => inRange(l.created_at) && l.watchtime && l.watchtime.s); return w.length ? `<button class="stat" data-k="watch"><b>${mmss(w.reduce((a, l) => a + l.watchtime.s, 0) / w.length)}</b><span>Average video watch (${w.length} ${w.length === 1 ? "lead" : "leads"})</span><small>See who \u203a</small></button>` : ""; })()}
@@ -485,7 +487,7 @@ function renderApp(){
     <div class="controls">
       <select id="fr">${[["all","All time"],["today","Today"],["yesterday","Yesterday"],["7","Last 7 days"],["since","From a date"]].map(([v,t]) => `<option value="${v}" ${view.range===v?"selected":""}>${t}</option>`).join("")}</select>
       <input type="date" id="fs" value="${esc(view.since)}" ${view.range === "since" ? "" : "hidden"}>
-      <select id="fst"><option value="">Everyone</option>${[["follow","Didn\u2019t reach checkout (follow up)"],["followed","Followed up"],["checkout","Reached checkout"],["paid","Paid"],["apply","Applications"]].map(([v,t]) => `<option value="${v}" ${view.status===v?"selected":""}>${t}</option>`).join("")}</select>
+      <select id="fst"><option value="">Everyone</option>${[["follow","Needs a follow-up"],["followed","Followed up"],["checkout","Reached checkout"],["paid","Paid"],["apply","Applications"]].map(([v,t]) => `<option value="${v}" ${view.status===v?"selected":""}>${t}</option>`).join("")}</select>
       <input id="q" placeholder="Search name, email, handle, source" value="${esc(view.q)}">
       <select id="fa"><option value="">All assessments</option>${assessments.map(a => { const id = (data.leads.find(l => (l.assessment_title||l.assessment_id)===a)||{}).assessment_id; return `<option value="${esc(id)}" ${view.assessment===id?"selected":""}>${esc(a)}</option>`; }).join("")}</select>
       <select id="fp"><option value="">All patterns</option>${patterns.map(p => `<option ${view.pattern===p?"selected":""}>${esc(p)}</option>`).join("")}</select>
@@ -584,7 +586,7 @@ function openLead(id){
     <section><h3>Where she got to</h3><p class="journey">${tracked(l) ? [["results_click","Went to the 40 days"],["vsl_play","Played the video"],["dm_click","Tapped DM me"],["checkout_click","Reached checkout"],["products_click","Opened a smaller product"],["paid","Paid"]].filter(([k]) => k !== "products_click" || ev(l)[k]).map(([k,t]) => `<span class="${ev(l)[k] ? "done" : ""}">${ev(l)[k] ? "\u2713" : "\u2013"} ${t}${ev(l)[k] ? ` <small>${fmt(ev(l)[k])}</small>` : ""}</span>`).join("") : "<span>Before click tracking started (Nov 27).</span>"}</p>
       ${tracked(l) && !ev(l).paid ? `<p class="reach">Furthest she read: <b>${esc(furthest(l) || "No scroll data yet")}</b>${furthest(l) ? ` <small>(${reach(l)[0]} of ${reach(l)[1].length})</small>` : ""}</p>
       ${tracked(l) && ev(l).vsl_play ? `<p class="reach">Video: <b>${esc(watchTime(l) || watched(l) || "Started, under 25%")}</b></p>` : ""}` : ""}
-      ${stage(l) === "follow" || stage(l) === "followed" || !tracked(l) ? `<h3 style="margin-top:14px">Follow-up message</h3>
+      ${stage(l) !== "paid" ? `<h3 style="margin-top:14px">Follow-up message</h3>
       <div class="furow">${l.followed_at ? `<span class="chip fu">\u2713 Followed up ${esc(fmt(l.followed_at))}</span><button class="btn ghost sm" id="followlead">Undo</button>` : `<button class="btn sm" id="followlead">Mark as followed up</button>`}</div>
       <p class="vialbl">How did you reach her?</p>
       <div class="via">${VIA.map(([k, t]) => `<label><input type="checkbox" data-via="${k}" ${(l.followed_via || []).includes(k) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><h3 style="margin-top:14px">1. Send this first</h3><p class="fsub">Just start a conversation. No link yet.</p><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
