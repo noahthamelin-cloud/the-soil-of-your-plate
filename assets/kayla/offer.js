@@ -20,6 +20,11 @@ window.OFFER = {
       url: "https://buy.stripe.com/00w7sK0TD9Xv5BK04u9AA06", promo: "", planUrl: "https://buy.stripe.com/eVqbJ07i17Pn3tCcRg9AA0b", plan: "3 payments of $233, every 2 weeks",
       planPay: 233, planCount: 3 }
   ],
+  /* The 48-hour sale. Off until Kayla taps "Start the 48-hour sale" in the admin, then it runs 48 hours from that tap and
+     turns itself off. The date comes from the server (/.netlify/functions/sale), so there is no date to edit here. */
+  sale: { id: "xmas", label: "48-hour sale", off: 43, price: 397,
+          url: "https://buy.stripe.com/00w7sK0TD9Xv5BK04u9AA06", promo: "CHRISTMAS", planUrl: "https://buy.stripe.com/5kQ3cuaud3z7e8g9F49AA0c", plan: "3 payments of $135, every 2 weeks",
+          planPay: 135, planCount: 3 },
   /* Early access: 50% off for the women who voted for early access or commented the keyword.
      Send them a page with ?access=early (it is remembered on their phone). Not shown to anyone else. */
   early: { code: "early", id: "earlyaccess", label: "Early access", off: 50, price: 349, ends: "2026-12-03T23:59:59-05:00",
@@ -39,3 +44,10 @@ window.OFFER = {
             body: "Message me the word TABLE on Instagram and you'll be first to hear when the next group opens.",
             button: "DM me on Instagram", url: "https://ig.me/m/kaylabundyofficial" }
 };
+/* Sale is on: put it in front of whatever price is running now. window.SALE comes from the server, loaded just before this file. */
+(function (O, S) {
+  var now = Date.now(), end = S && S.ends ? Date.parse(S.ends) : 0;
+  if (!(end > now)) return;
+  O.steps = O.steps.filter(function (s) { return Date.parse(s.ends) <= now; })
+    .concat([Object.assign({}, O.sale, { ends: S.ends })], O.steps.filter(function (s) { return Date.parse(s.ends) > end; }));
+})(window.OFFER, window.SALE);
