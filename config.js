@@ -54,7 +54,7 @@ window.ICA = {
      Set any one to null to hide it. Files live in assets/kayla/ as q-NN-800.webp and q-NN-1200.webp. */
   photos: {
     intro:     ["13", "50% 10%"],
-    questions: [["02","50% 10%"], ["06","50% 10%"], ["15","50% 10%"], ["09","50% 20%"], ["19","50% 10%"], ["20","50% 20%"], ["21","50% 20%"]],
+    questions: [["02","50% 10%"], ["06","50% 10%"], ["15","50% 10%"], ["09","50% 20%"], ["19","50% 10%"], ["20","50% 20%"], ["21","50% 20%"], ["01","50% 22%"], ["04","50% 18%"]],
     gate:      { photo: ["16","50% 10%"], line: "Your result and free guide are ready the moment you finish." },
     results:   ["10","50% 32%"],
     /* Social proof shown on the results page before Kayla's note (same quotes as the sales page). */
@@ -101,11 +101,12 @@ window.ICA = {
       introGetsLabel: "In 2 minutes you’ll get",
       introGets: ["The real reason eating well hasn’t stuck in your home (it’s not willpower)", "One simple thing you can do today", "My free Biblical Eating Foundation Guide"],
       startButton: "Start the quiz",
-      lede: "In the parable of the sower, the seed never changes. The soil does. Eight quick questions show where your plate is right now, and exactly where to start in my free Biblical Eating Foundation Guide.",
+      lede: "In the parable of the sower, the seed never changes. The soil does. Nine quick questions show where your plate is right now, and exactly where to start in my free Biblical Eating Foundation Guide.",
       minutes: "About 2 minutes",
       privacy: "A reflection tool, not medical advice.",
 
       layout: "steps",
+      startCue: { label: "Start here", text: "Tap the one closest to you" },   // bar above question 1; set to null to remove
       shuffle: true,                    // answer order shuffles on every question
       tieBreak: 4,                      // question 5 (biggest obstacle) breaks ties
       patternKicker: "Where your plate is right now",
@@ -238,13 +239,13 @@ window.ICA = {
                  ["To finally feel as good as I’m working for.", "rocky"],
                  ["To stop feeling overwhelmed and have peace with food.", "thorns"],
                  ["A body I’m proud of, and a family that eats this way because I showed them how freeing it is.", "good"]] },
-        /* Qualifier, not scored. Same ranges as the application (Dec 23, was yes / no). "Under $250" hides the 40 days on her page (result, guides and smaller products only). */
-        { type: "choice", key: "invest", part: "One last thing", q: "How much are you willing to invest in yourself to fix this?",
-          qBy: { path: "How much are you willing to invest in yourself to fix this?",
-                 rocky: "How much are you willing to invest in yourself to fix this for good?",
-                 thorns: "How much are you willing to invest in yourself to fix this?",
-                 good: "How much are you willing to invest in your family’s health to bring your table closer to God?" },
-          opts: [["Under $250", "u250"], ["$250 to $750", "250"], ["$750 to $1,000", "750"], ["$1,000 or more", "1000"]] }
+        /* Two readiness questions (Dec 23), not scored. One of the first two answers on BOTH = a Hot lead in the admin.
+           "diy" puts the ebook first on her page. "none" hides the 40 days (result, free guides and smaller products only). */
+        { type: "choice", key: "when", part: "Almost done", q: "If you had a clear plan for your family’s table, when would you want to start?",
+          opts: [["Right now. I’m ready.", "now"], ["In the new year.", "newyear"], ["Sometime in the next few months.", "months"], ["I’m just curious for now.", "curious"]] },
+        { type: "choice", key: "ready", part: "One last thing", q: "What are you ready to put into changing how your family eats?",
+          hint: "Be honest. It helps me point you to the right place to start.",
+          opts: [["Whatever it takes: time, effort and money, with the right help.", "all"], ["I’ll invest if the plan makes sense.", "plan"], ["Time and effort, but I’d rather do it on my own.", "diy"], ["I’m not looking to spend anything right now.", "none"]] }
       ],
 
       results: {

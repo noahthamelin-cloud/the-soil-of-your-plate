@@ -697,7 +697,7 @@ html,body{overflow-x:clip}
         <a class="btn" href="../assets/pdfs/Biblical-Eating-Foundation-Guide.pdf" target="_blank" rel="noopener" data-track="guide_click" data-guide-top>Download my free guide</a>
       </div>
     </div></div>
-    ${(() => { const PR = (window.OFFER || {}).products || {}, order = ["bundle", "ebook", "academy"].filter(k => PR[k]); if (!order.length) return "";
+    ${(() => { const PR = (window.OFFER || {}).products || {}, diy = (() => { try { return localStorage.getItem("ft-diy") === "1"; } catch(e){ return false; } })(), order = (diy ? ["ebook", "bundle", "academy"] : ["bundle", "ebook", "academy"]).filter(k => PR[k]); if (!order.length) return "";
       return `<div class="prods"><div class="wrap">
       <p class="kk">Where I&rsquo;d start</p>
       <h2>${first ? esc(first) + ", here" : "Here"}&rsquo;s where I&rsquo;d start.</h2>
