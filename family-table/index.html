@@ -18,7 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 
-<script src="/assets/kayla/offer.js?v=20261210"></script>
+<script src="/.netlify/functions/sale"></script>
+<script src="/assets/kayla/offer.js?v=20261223"></script>
 <script>
 /* =====================================================================
    SALES PAGE SETTINGS  |  The 40-Day Family Table
@@ -138,6 +139,12 @@ h2{font-size:clamp(28px,6.5vw,38px)}
 .price-card .now{font-family:var(--serif); font-size:60px; line-height:1; margin:6px 0 2px}
 .price-card .off{display:inline-block; background:var(--espresso); color:var(--gold); border-radius:20px; padding:4px 12px; font-size:13px; letter-spacing:.1em; text-transform:uppercase; margin:6px 0 14px}
 .price-card .plan{display:block; margin-top:12px; font-size:15px}
+.price-card .pfk{margin:4px 0 0; font-size:15px; color:var(--muted)}
+.price-card .pfs{margin:6px 0 16px; font-size:15px; color:var(--muted)}
+.price-card .pff{margin:18px 0 0; padding-top:16px; border-top:1px solid var(--rule)}
+.price-card .pff span{display:block; font-size:15px; margin:0 0 10px; color:var(--muted)}
+.price-card .pff b{color:var(--espresso); font-weight:500}
+.price-card .btn.ghost{background:transparent; color:var(--espresso); border:1px solid var(--espresso); box-shadow:none}
 .price-card .plan a{color:var(--gold-ink)}
 .price-card .soon{font-size:14px; color:var(--muted); margin:8px 0 0}
 .price-card .cnt{font-size:15px; margin:14px 0 0; color:var(--muted)}
@@ -334,6 +341,8 @@ section .wrap:after{content:"";display:table;clear:both}
 /* quiz visitors: her result and the starter products come first, the full 40-day page follows.
    The top countdown bar stays off for them so the first thing she reads is her result. */
 body.leadfirst #bar{display:none !important}
+body.noinvest > header.hero, body.noinvest > section:not(#you):not(#later), body.noinvest .fitb,
+body.noinvest #mobileCta, body.noinvest #rail{display:none !important}
 .fitb .go2{margin:22px 0 0;text-align:center}
 .fitb .txtlink{display:inline-block;margin-top:12px;background:none;border:0;color:var(--cream);font:15px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .gpop{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;max-width:420px;margin:0 auto;display:flex;gap:14px;align-items:center;background:var(--surface,#fff);color:var(--espresso);border:1px solid var(--rule);border-radius:18px;padding:16px 40px 16px 16px;box-shadow:0 18px 44px rgba(30,22,14,.28);transform:translateY(20px);opacity:0;transition:opacity .35s,transform .35s}
@@ -347,6 +356,14 @@ body.leadfirst #bar{display:none !important}
 .gpop .gx{position:absolute;top:6px;right:8px;width:30px;height:30px;border:0;background:none;font-size:24px;line-height:30px;color:var(--muted);cursor:pointer}
 @media (min-width:1100px){.gpop{left:22px;right:auto;bottom:22px;margin:0}}
 @media (prefers-reduced-motion: reduce){.gpop{transition:none}}
+.gready{padding:6px 0 30px}
+.gcard2{display:flex;gap:18px;align-items:center;background:var(--white);border:1px solid var(--rule);border-radius:18px;padding:18px 18px;box-shadow:0 10px 30px rgba(61,46,30,.08)}
+.gcard2 img{width:92px;flex:none;border-radius:6px;box-shadow:0 8px 18px rgba(30,22,14,.22)}
+.gcard2 .kk{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-ink);font-weight:500;margin:0 0 4px}
+.gcard2 h3{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.2;margin:0 0 6px}
+.gcard2 p{margin:0 0 12px;font-size:15px;color:var(--muted)}
+.gcard2 .btn{min-height:44px;padding:0 20px;font-size:15px}
+@media (max-width:420px){.gcard2 img{width:72px}}
 .prods{background:var(--linen);padding:32px 0 30px}
 .prods .kk{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-ink);font-weight:500;margin:0 0 8px}
 .prods h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(26px,6.6vw,34px);line-height:1.18;margin:0 0 8px}
@@ -667,6 +684,15 @@ html,body{overflow-x:clip}
       ${said.length ? `<p class="kk">You told me</p>${said.map(q => `<p class="sq">“${esc(q)}”</p>`).join("")}` : ""}
       <div class="real"><p class="kk" style="margin-top:22px">What’s really going on</p><figure class="yph"><img src="../assets/kayla/q-10-800.webp" alt="Kayla Bundy" style="object-position:50% 32%"></figure><p>${esc(X.real)}</p></div>
     </div>
+    <div class="gready"><div class="wrap gcard2">
+      <img src="../assets/kayla/guide-cover.webp" alt="The Biblical Eating Foundation Guide cover" loading="lazy">
+      <div>
+        <p class="kk">Your free guide is ready</p>
+        <h3>The Biblical Eating Foundation Guide</h3>
+        ${P.guideStart ? `<p>Start with ${esc(P.guideStart)}.</p>` : `<p>What God says about food, and the foods Jesus actually ate.</p>`}
+        <a class="btn" href="../assets/pdfs/Biblical-Eating-Foundation-Guide.pdf" target="_blank" rel="noopener" data-track="guide_click" data-guide-top>Download my free guide</a>
+      </div>
+    </div></div>
     ${(() => { const PR = (window.OFFER || {}).products || {}, order = ["bundle", "ebook", "academy"].filter(k => PR[k]); if (!order.length) return "";
       return `<div class="prods"><div class="wrap">
       <p class="kk">Where I&rsquo;d start</p>
@@ -690,6 +716,10 @@ html,body{overflow-x:clip}
       <div class="go2"><button class="btn block" type="button" data-show40="hero">${first ? esc(first) + ", watch how it works" : "Watch how it works"}</button><button class="txtlink" type="button" data-show40="join">Ready now? Save my family&rsquo;s seat</button></div>
     </div></div>`;
   you.hidden = false; document.body.classList.add("personal", "leadfirst");
+  /* quiz qualifier: she said she isn't ready to invest, so she gets her result, the free guide and the smaller products only */
+  { let no = qp.get("inv") === "0";
+    try { const ans = st.answers || {}, ai = 7; if (ans[ai] === 1) no = true; } catch(e){}
+    if (no) document.body.classList.add("noinvest"); }
   /* hero: her name on it, video straight after her result */
   const hk = document.querySelector(".hero .k"); if (hk) hk.textContent = (first ? first + ", this" : "This") + " is the 40-Day Family Table · Starts January 1";
   const sn = document.getElementById("soilNote"); if (sn) sn.remove();
@@ -803,19 +833,28 @@ html,body{overflow-x:clip}
   } else {
     const next = steps[steps.indexOf(cur) + 1];
     const buy = checkout(cur.url, cur.promo), plan = checkout(cur.planUrl);
-    $("priceCard").innerHTML = `
+    const planFirst = plan && cur.planPay && cur.planCount;
+    $("priceCard").innerHTML = planFirst ? `
+      <span class="off">${esc(cur.label)}${cur.off ? ": " + deal(cur) : ""}</span>
+      <p class="pfk">${cur.planCount} easy payments of</p>
+      <div class="now" data-to="${cur.planPay}" data-from="${(steps[steps.length - 1] || {}).planPay || cur.planPay}">$${cur.planPay}</div>
+      <p class="pfs">every 2 weeks. That&rsquo;s it.</p>
+      <a class="btn block" href="${esc(plan)}" data-plan="1">Start with $${cur.planPay} today</a>
+      ${buy ? `<div class="pff"><span>Or pay in full${cur.off ? ` <s>$${S.fullPrice}</s>` : ""} <b>$${cur.price}</b></span><a class="btn ghost block" href="${esc(buy)}" data-plan="0">Pay $${cur.price} in full</a></div>` : ""}`
+    : `
       ${cur.off ? `<div class="was">$${S.fullPrice}</div>` : ""}
       <div class="now">$${cur.price}</div>
       ${cur.off ? `<span class="off">${esc(cur.label)}: ${deal(cur)}</span>` : `<span class="off">${esc(cur.label)}</span>`}
       ${buy ? `<a class="btn block" href="${esc(buy)}">Join the 40-Day Family Table</a>` : `<span class="btn block" aria-disabled="true">Join the 40-Day Family Table</span><p class="soon">Checkout opens soon.</p>`}
-      ${plan && cur.plan ? `<span class="plan">or <a href="${esc(plan)}">${esc(cur.plan)}</a></span>` : ""}
+      ${plan && cur.plan ? `<span class="plan">or <a href="${esc(plan)}">${esc(cur.plan)}</a></span>` : ""}`;
+    $("priceCard").insertAdjacentHTML("beforeend", `
       <p class="agree">By joining you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms &amp; Privacy</a>. All sales final, backed by the Family Table Promise.</p>
       <p class="cnt">${next ? `Price goes up to <b>$${next.price}</b> in` : `Doors close in`}</p>
       <div class="flip" id="flip" role="timer">${["Days","Hrs","Min","Sec"].map(l => `<div><b>00</b><small>${l.toUpperCase()}</small></div>`).join("")}</div>
       <ul class="ladder">${steps.map(s => `<li class="${s.t <= now ? "past" : s === cur ? "cur" : ""}"><span>${esc(s.label)}</span><span>$${s.price}</span></li>`).join("")}</ul>
       ${S.cap ? `<p class="cap">Starts ${esc(S.start)}. The founding group is capped at ${S.cap} families.</p>` : ""}
       ${live(S.instagram) ? `<p class="askq">Have a question first? <a href="${esc(S.instagram)}" target="_blank" rel="noopener" data-dm data-track="dm_click">DM me the word TABLE</a> and I&rsquo;ll help.</p>` : ""}
-      ${S.gift.enabled ? `<div class="gift">${esc(S.gift.text)}${S.gift.email ? ` <a href="mailto:${esc(S.gift.email)}?subject=${encodeURIComponent("Gift: The 40-Day Family Table")}">${esc(S.gift.email)}</a>` : ""}</div>` : ""}`;
+      ${S.gift.enabled ? `<div class="gift">${esc(S.gift.text)}${S.gift.email ? ` <a href="mailto:${esc(S.gift.email)}?subject=${encodeURIComponent("Gift: The 40-Day Family Table")}">${esc(S.gift.email)}</a>` : ""}</div>` : ""}`);
     $("heroCd").hidden = false;
     $("heroCdLabel").innerHTML = next ? `${esc(cur.label)} ends in` : `Doors close in`;
     $("flip2").innerHTML = ["Days","Hrs","Min","Sec"].map(l => `<div><b>00</b><small>${l.toUpperCase()}</small></div>`).join("");
@@ -866,12 +905,13 @@ html,body{overflow-x:clip}
     document.addEventListener("mouseout", e => { if (!e.relatedTarget && e.clientY <= 0 && innerWidth >= 1100) show(); });
     document.querySelectorAll("[data-prod], #priceCard a, [data-track=guide_click]").forEach(a => a.addEventListener("click", () => { clearTimeout(t); stop(); }));
     pop.querySelector(".gx").addEventListener("click", () => { T.step("guide_pop_close"); hide(); });
-    $("gpopGo").addEventListener("click", () => { T.step("guide_pop_click", null, true); T.step("guide_click", { from: "popup" }, true); hide(); });
+    $("gpopGo").addEventListener("click", () => { T.step("guide_pop_click", null, true); T.step("guide_click", { from: "popup" }, true); markLead("guide_click", { from: "popup" }); hide(); });
   })();
+  document.querySelectorAll("[data-track=guide_click]").forEach(a => a.addEventListener("click", () => markLead("guide_click", { from: a.hasAttribute("data-guide-top") ? "result" : "bottom" })));
   document.querySelectorAll("#you [data-prod]").forEach(a => a.addEventListener("click", () => { T.step("products_click", { from: "quiz", product: a.dataset.prod }, true); markLead("products_click", { product: a.dataset.prod }); }));
   $("priceCard").querySelectorAll("a.btn").forEach(a => a.setAttribute("data-track", "checkout_click"));
   /* checkout: remember the price step and pay-in-full vs plan, on her phone (for the welcome page) and on her lead (for cash collected in the admin) */
-  $("priceCard").querySelectorAll("a.btn, .plan a").forEach(a => a.addEventListener("click", () => { const plan = a.closest(".plan") ? 1 : 0;
+  $("priceCard").querySelectorAll("a.btn, .plan a").forEach(a => a.addEventListener("click", () => { const plan = a.dataset.plan ? +a.dataset.plan : (a.closest(".plan") ? 1 : 0);
     try { localStorage.setItem("ft-tier", cur ? cur.id : ""); localStorage.setItem("ft-plan", String(plan)); } catch(e){} markLead("checkout_click", { tier: cur ? cur.id : "", plan }); }));
   $("priceCard").querySelectorAll(".plan a").forEach(a => a.setAttribute("data-track", "plan_click"));
   $("priceCard").querySelectorAll(".gift a").forEach(a => a.setAttribute("data-track", "gift_click"));
@@ -944,7 +984,7 @@ html,body{overflow-x:clip}
   } else { const pc = $("priceCard"); pc && pc.classList.add("in"); }
   function countDown(card){
     const n = card.querySelector(".now"); if (!n || !cur || !cur.off) return;
-    const a = S.fullPrice, b = cur.price, t0 = performance.now(); n.textContent = "$" + a;
+    const a = n.dataset.to ? +n.dataset.from : S.fullPrice, b = n.dataset.to ? +n.dataset.to : cur.price, t0 = performance.now(); if (a === b) return; n.textContent = "$" + a;
     const f = t => { const p = Math.min(1, (t - t0) / 1100), k = 1 - Math.pow(1 - p, 3); n.textContent = "$" + Math.round(a + (b - a) * k); if (p < 1) requestAnimationFrame(f); };
     setTimeout(() => requestAnimationFrame(f), 350);
   }
