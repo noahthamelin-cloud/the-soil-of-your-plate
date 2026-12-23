@@ -55,6 +55,9 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .textbar{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:var(--night);color:var(--night-ink);border:1px solid var(--rule);border-radius:14px;padding:14px 18px;margin:14px 0 12px;cursor:pointer;font:inherit;scroll-margin-top:12px}
 .textbar b{display:block;font-size:17px;font-weight:500}.textbar small{display:block;font-size:14px;opacity:.85;margin-top:1px}.textbar i{font-style:normal;font-size:26px;line-height:1}
 #list{grid-template-columns:minmax(0,1fr)}.stats[hidden],.controls[hidden]{display:none}
+.salebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px 12px 18px;margin:0 0 14px}
+.salebar p{margin:0;flex:1 1 170px}.salebar b{display:block;font-size:17px;font-weight:500}.salebar small{display:block;font-size:14px;color:var(--muted)}.salebar>div{display:flex;gap:8px}
+.salebar.live{border:2px solid var(--ok)}.salebar.ask{border:2px solid var(--gold)}
 .trow{display:flex;min-width:0;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px 12px 10px 16px}
 .trow.done{opacity:.72}.trow.going{opacity:.45}.tname{flex:1;min-width:0;background:none;border:0;padding:4px 0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .tname b{display:block;font-size:17px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tname small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -157,7 +160,7 @@ button.stat small{display:block; margin-top:6px; font-size:10.5px; letter-spacin
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="/assets/xplr/xplr-funnel.js?v=20261210"></script>
-<script src="/assets/kayla/offer.js?v=20261210"></script>
+<script src="/assets/kayla/offer.js?v=20261223"></script>
 <script>
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -188,9 +191,22 @@ const secondText = l => SECOND[stepKey(l)] || SECOND.rocky;
 const thirdText = l => THIRD[isApp(l) ? stepKey(l) : "quiz"];
 /* ---------- Package and cash collected (prices from /assets/kayla/offer.js) ---------- */
 const O = window.OFFER || { steps: [] };
-const TIERS = [O.early, ...(O.steps || [])].filter(Boolean);
+const TIERS = [O.early, O.sale, ...(O.steps || [])].filter(Boolean);
 const tierById = id => TIERS.find(t => t.id === id);
 const tierAt = iso => { const t = Date.parse(iso || ""); return (O.steps || []).find(s => Date.parse(s.ends) > t) || (O.steps || []).slice(-1)[0]; };   // price step that was live on that date
+/* 48-hour sale switch */
+const saleOn = () => !!(data.sale && Date.parse(data.sale.ends) > Date.now());
+const saleEnds = () => new Date(data.sale.ends).toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " Eastern";
+const saleHTML = () => { const p = O.sale; if (!p) return ""; const on = saleOn();
+  if (!on && Date.now() > Date.parse("2026-12-31T23:59:59-05:00")) return "";
+  if (view.saleAsk) return `<div class="salebar ask"><p><b>${on ? "End the sale now?" : `Start the $${p.price} sale now?`}</b><small>${on ? "The price goes back to normal straight away." : `The price changes on the site for everyone. It runs 48 hours from this tap, then turns itself off.`}</small></p><div><button class="btn ghost sm" id="saleno">Not yet</button><button class="btn sm" id="saleyes">${on ? "Yes, end it" : "Yes, start it"}</button></div></div>`;
+  return `<div class="salebar${on ? " live" : ""}"><p><b>${on ? `The $${p.price} sale is on` : "48-hour sale is off"}</b><small>${on ? `Ends ${esc(saleEnds())}` : `$${p.price}, or ${p.planCount} payments of $${p.planPay}`}</small></p><div><button class="btn ${on ? "ghost " : ""}sm" id="saleask">${on ? "End it early" : "Start the sale"}</button></div></div>`; };
+const wireSale = () => { const $ = id => document.getElementById(id);
+  if ($("saleask")) $("saleask").onclick = () => { view.saleAsk = true; renderApp(); };
+  if ($("saleno")) $("saleno").onclick = () => { view.saleAsk = false; renderApp(); };
+  if ($("saleyes")) $("saleyes").onclick = async e => { const turnOn = !saleOn(); e.target.disabled = true; e.target.textContent = "Saving";
+    const r = await api({ pin: session.pin, action: "sale", on: turnOn }); view.saleAsk = false;
+    if (r.ok) data.sale = r.sale; renderApp(); toast(r.ok ? (turnOn ? "The sale is on" : "The sale is off") : r.error); }; };
 const isApp = l => l.assessment_id === "apply";
 const money = n => "$" + Math.round(n).toLocaleString("en-US");
 /* what she bought: saved package, else the step she clicked at checkout, else the step that was live the day she paid (estimated) */
@@ -328,6 +344,7 @@ function mountFunnel(){
       { e:"start", label:"Pressed Start" },
       { q:1, label:"Answered Q1", group:"Questions" }, { q:2, label:"Answered Q2" }, { q:3, label:"Answered Q3" },
       { q:4, label:"Answered Q4" }, { q:5, label:"Answered Q5" }, { q:6, label:"Answered Q6" }, { q:7, label:"Answered Q7" },
+      { q:8, label:"Answered Q8 (ready to invest?)" },
       { e:"gate_view", label:"Saw the sign-up form", group:"Details" },
       { e:"gate_submit", label:"Left their details" },
       { e:"sales_land", label:"Landed on her personal 40-day page", group:"Result" }
@@ -371,7 +388,7 @@ function mountFunnel(){
     breakdowns: [
       { title:"By quiz result", key:"p.soil", label: soilName, cols:[["Visits","sales_land"],["Saw price","price_view"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] },
       { title:"By source", key:"src", cols:[["Visits","sales_land"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] },
-      { title:"By price step", key:"p.tier", label: v => ({ earlyaccess:"Early access (50% link)", bf:"Black Friday week", early:"Early family pricing", holiday:"Holiday pricing", boxing:"Boxing Day", last:"Final days", closed:"After doors closed" })[v] || v, cols:[["Visits","sales_land"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] }
+      { title:"By price step", key:"p.tier", label: v => ({ earlyaccess:"Early access (50% link)", bf:"Black Friday week", early:"Early family pricing", holiday:"Holiday pricing", boxing:"Boxing Day", xmas:"48-hour sale", last:"Final days", closed:"After doors closed" })[v] || v, cols:[["Visits","sales_land"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] }
     ],
     tops: [ { title:"Most opened questions", event:"faq_open" } ],
     note: "Section counts start Nov 29, when this tracking went live. For a clean read, set the date filter to Nov 29 or later. \u201cPaid\u201d counts buyers who reached the welcome page after Stripe; Stripe is still the record of money."
@@ -449,7 +466,7 @@ const LINKS = () => { const o = location.origin;
       ["Eat Like the Bible ebook, $27", "", "https://kayla-bundy.vercel.app/eat-like-the-bible"],
       ["Biblical Eating Academy, 7 days free", "", "https://www.skool.com/understanding-the-bible-8591/about"],
       ["Masterclass Bundle, $147", "", "https://buy.stripe.com/7sY7sK59TfhP2py5oO9AA04"],
-      ["Free Biblical Eating Foundation Guide", "", o + "/assets/pdfs/Biblical-Eating-Foundation-Guide.pdf"]
+      ["Free Biblical Eating Foundation Guide", "Short link for texts and DMs.", o + "/guide"]
     ]],
     ["Kayla", "", [
       ["Instagram DMs", "", "https://ig.me/m/kaylabundyofficial"],
@@ -483,6 +500,7 @@ function renderApp(){
   <div class="wrap" id="tab-leads" ${view.tab === "funnel" || view.tab === "links" ? "hidden" : ""}>
     ${(() => { const t = textList(data.leads), left = t.filter(x => !x.done).length;
       return t.length ? `<button class="textbar${view.texting ? " on" : ""}" id="textmode"><span><b>${view.texting ? "Back to all leads" : "Text follow-ups"}</b><small>${left ? `${left} still to text \u00b7 ${t.length - left} of ${t.length} done` : `All ${t.length} texted`}</small></span><i aria-hidden="true">${view.texting ? "\u00d7" : "\u203a"}</i></button>` : ""; })()}
+    ${view.texting ? "" : saleHTML()}
     <div class="stats"${view.texting ? " hidden" : ""}>
       ${(() => { const sold = data.leads.filter(l => ev(l).paid && inRange(ev(l).paid)).map(pkg).filter(Boolean); const got = sold.reduce((a, k) => a + k.got, 0), due = sold.reduce((a, k) => a + k.due, 0);
         return `<button class="stat money" data-k="cash"><b>${money(got)}</b><span>Cash collected \u00b7 ${sold.length} ${sold.length === 1 ? "sale" : "sales"}${due ? ` \u00b7 ${money(due)} still to come on plans` : ""}</span><small>See who \u203a</small></button>`; })()}
@@ -519,6 +537,7 @@ function renderApp(){
   document.getElementById("fst").onchange = e => { view.status = e.target.value; renderApp(); };
   document.querySelectorAll("button.stat[data-k]").forEach(b => b.onclick = () => { const key = b.dataset.k, k = STATS[key]; if (k) showList(k.title, data.leads.filter(l => (key === "cash" ? ev(l).paid && inRange(ev(l).paid) : inRange(l.created_at)) && k.f(l, seen)), k); });
   document.getElementById("fc").onchange = e => { view.contact = e.target.value; renderApp(); };
+  wireSale();
   const tm = document.getElementById("textmode"); if (tm) tm.onclick = () => { view.texting = !view.texting; renderApp(); window.scrollTo(0, 0); };
   document.getElementById("fa").onchange = e => { view.assessment = e.target.value; renderList(seen); };
   document.getElementById("fp").onchange = e => { view.pattern = e.target.value; renderList(seen); };
@@ -564,6 +583,7 @@ function renderList(seen){
       <div class="sub">
         ${l.created_at > seen ? `<span class="chip new">New</span>` : ""}
         <span class="chip gold">${esc(l.pattern_label||l.pattern)}</span>
+        ${l.meta && l.meta.invest ? `<span class="chip ${l.meta.invest === "yes" ? "paidc" : ""}">${l.meta.invest === "yes" ? "Ready to invest" : "Not ready to invest"}</span>` : ""}
         ${stage(l) ? `<span class="chip ${STAGE[stage(l)][1]}">${STAGE[stage(l)][0]}</span>` : ""}
         ${pkg(l) ? `<span class="chip paidc">${esc(pkg(l).label)} \u00b7 ${money(pkg(l).got)}</span>` : ""}
         <span class="chip">${esc(l.assessment_title||l.assessment_id)}</span>
@@ -622,7 +642,7 @@ function openLead(id){
     </section>
     ${pkgForm(l)}
     ${l.products ? `<section><h3>Smaller products she opened</h3><p>${Object.keys(l.products).map(k => ({ebook:"Eat Like the Bible ($27)",academy:"The Academy, free week",bundle:"Masterclass Bundle ($147)"})[k] || k).join(", ")}</p></section>` : ""}
-    <section><h3>Where she got to</h3><p class="journey">${tracked(l) ? [["results_click","Went to the 40 days"],["vsl_play","Played the video"],["dm_click","Tapped DM me"],["checkout_click","Reached checkout"],["products_click","Opened a smaller product"],["paid","Paid"]].filter(([k]) => k !== "products_click" || ev(l)[k]).map(([k,t]) => `<span class="${ev(l)[k] ? "done" : ""}">${ev(l)[k] ? "\u2713" : "\u2013"} ${t}${ev(l)[k] ? ` <small>${fmt(ev(l)[k])}</small>` : ""}</span>`).join("") : "<span>Before click tracking started (Nov 27).</span>"}</p>
+    <section><h3>Where she got to</h3><p class="journey">${tracked(l) ? [["results_click","Went to the 40 days"],["guide_click","Downloaded the free guide"],["vsl_play","Played the video"],["dm_click","Tapped DM me"],["checkout_click","Reached checkout"],["products_click","Opened a smaller product"],["paid","Paid"]].filter(([k]) => k !== "products_click" || ev(l)[k]).map(([k,t]) => `<span class="${ev(l)[k] ? "done" : ""}">${ev(l)[k] ? "\u2713" : "\u2013"} ${t}${ev(l)[k] ? ` <small>${fmt(ev(l)[k])}</small>` : ""}</span>`).join("") : "<span>Before click tracking started (Nov 27).</span>"}</p>
       ${tracked(l) && !ev(l).paid ? `<p class="reach">Furthest she read: <b>${esc(furthest(l) || "No scroll data yet")}</b>${furthest(l) ? ` <small>(${reach(l)[0]} of ${reach(l)[1].length})</small>` : ""}</p>
       ${tracked(l) && ev(l).vsl_play ? `<p class="reach">Video: <b>${esc(watchTime(l) || watched(l) || "Started, under 25%")}</b></p>` : ""}` : ""}
       ${stage(l) !== "paid" ? `<h3 style="margin-top:14px">Follow-up message</h3>
