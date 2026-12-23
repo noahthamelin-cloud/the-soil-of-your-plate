@@ -24,7 +24,7 @@
    and also when no tier is given (better to over-deliver than to miss a Black Friday buyer).
    ===================================================================== */
 window.WELCOME = {
-  groupChat: "https://chat.whatsapp.com/GodbTt79D5U91y0m9f72TT",   // new invite link (Dec 22); the old one was reset
+  onboarding: "/onboarding/",   // the WhatsApp group link is at the end of this form (change it in onboarding/index.html)
   ebook: "https://kayla-bundy.vercel.app/thank-you/ebook-94ba57",
   ebookTiers: ["earlyaccess", "bf"],
   start: { date: "2027-01-01", label: "January 1" },
@@ -126,10 +126,10 @@ footer{padding:30px 0 44px; text-align:center; font-size:13px; color:var(--muted
   <div class="rule"></div>
   <ol class="steps">
     <li class="step rv" id="s-chat">
-      <h3>Join the private group chat</h3>
-      <p>This is where our weekly check-ins happen and where you&rsquo;ll walk the 40 days with the other families. Join now so you don&rsquo;t miss the welcome.</p>
-      <div class="row"><a class="btn" id="chatBtn" target="_blank" rel="noopener" data-track="join_chat">Join the WhatsApp group</a></div>
-      <p class="note" style="font-size:14px;margin-top:10px">If the link won&rsquo;t open, email <a href="mailto:kaylabundymanagement@gmail.com">kaylabundymanagement@gmail.com</a> and we&rsquo;ll add you right away.</p>
+      <h3>Tell me about your family</h3>
+      <p>A short form so I know how to take care of you. It takes about 3 minutes, and the link to our private WhatsApp group is at the end.</p>
+      <div class="row"><a class="btn" id="chatBtn" data-track="onboard_click">Fill out my form</a></div>
+      <p class="note" style="font-size:14px;margin-top:10px">Any trouble, email <a href="mailto:kaylabundymanagement@gmail.com">kaylabundymanagement@gmail.com</a> and we&rsquo;ll help you right away.</p>
     </li>
     <li class="step rv" id="s-ebook" hidden>
       <span class="tag">Your free bonus</span>
@@ -154,7 +154,7 @@ footer{padding:30px 0 44px; text-align:center; font-size:13px; color:var(--muted
     <p class="k rv">What happens next</p>
     <h2 class="rv">Here&rsquo;s the road to day one</h2>
     <ul class="tl">
-      <li class="rv"><b>Today</b><span>Join the group chat and say hello. Your receipt arrives by email.</span></li>
+      <li class="rv"><b>Today</b><span>Fill out your form, join the group chat and say hello. Your receipt arrives by email.</span></li>
       <li class="rv"><b>Before January 1</b><span>You&rsquo;ll get everything you need to get ready, so you start strong instead of scrambling.</span></li>
       <li class="rv"><b>January 1</b><span>Day one. Your week-one kitchen reset and your first family meal plan.</span></li>
       <li class="rv"><b>Every week</b><span>A new plan, grocery list and prep day, plus your weekly check-in in the group.</span></li>
@@ -191,7 +191,7 @@ footer{padding:30px 0 44px; text-align:center; font-size:13px; color:var(--muted
   if (first) $("hello").textContent = `You’re in, ${first}.`;
 
   /* group chat */
-  $("chatBtn").href = W.groupChat;
+  $("chatBtn").href = W.onboarding;
 
   /* ebook: Black Friday and early access buyers (and anyone without a tier, to be safe) */
   if (!tier || W.ebookTiers.includes(tier)) { $("s-ebook").hidden = false; $("ebookBtn").href = W.ebook; }

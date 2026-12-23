@@ -66,15 +66,17 @@ window.APPLY = {
     { key: "tried", q: "Have you tried to change the way your family eats before?", opts: [
       ["nostick", "Yes, a few times, and it didn't stick"], ["onlyme", "Yes, it worked for me but not for the rest of them"],
       ["first", "Not really, this would be my first real try"], ["deeper", "We already eat pretty well and I want to go deeper"] ] },
-    { key: "whynow", q: "What's making you want to start now?", opts: [
+    { key: "following", n: 8, q: "How long have you been following me, or wanting to eat more biblically?", opts: [
+      ["new", "I just found you"], ["month", "Less than a month"], ["months", "A few months"], ["year", "6 months to a year"], ["over", "More than a year"] ] },
+    { key: "whynow", n: 4, q: "What's making you want to start now?", opts: [
       ["newyear", "It's a new year and I want us to start it right"], ["health", "My health or energy has been off"],
       ["example", "My kids are watching and I want to set the example"], ["faith", "I want God to be part of how we eat"],
       ["food", "I want us off the processed, boxed stuff for good"], ["over", "I'm tired of starting over"] ] },
-    { key: "start", q: "We all start together on January 1. Does that work for you?", opts: [
+    { key: "start", n: 5, q: "We all start together on January 1. Does that work for you?", opts: [
       ["yes", "Yes, I'm in for January 1"], ["later", "I'd need to start later"] ] },
-    { key: "checkin", q: "The moms who see the biggest change do their weekly check-in and show up in the group chat. Can you do that?", opts: [
+    { key: "checkin", n: 6, q: "The moms who see the biggest change do their weekly check-in and show up in the group chat. Can you do that?", opts: [
       ["in", "Yes, count me in"], ["try", "I'll do my best"] ] },
-    { key: "invest", q: "How much are you ready to put into your family's health right now?", opts: [
+    { key: "invest", n: 7, q: "How much are you ready to put into your family's health right now?", opts: [
       ["u250", "Under $250"], ["250", "$250 to $750"], ["750", "$750 to $1,000"], ["1000", "$1,000 or more"] ] }
   ]
 };
@@ -282,12 +284,12 @@ textarea:focus, input:focus{outline:2px solid var(--gold); outline-offset:1px; b
   document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
     const i = +b.dataset.q, x = QS[i];
     document.querySelectorAll(`.opt[data-q="${i}"]`).forEach(o => o.classList.toggle("sel", o === b));
-    ans[x.key] = b.dataset.v; T.step("apply_q" + (i + 1), { v: b.dataset.v }, true);
+    ans[x.key] = b.dataset.v; T.step("apply_q" + (x.n || i + 1), { v: b.dataset.v }, true);
     setTimeout(() => { go(i + 2); if (i + 2 === order.length - 1) T.step("apply_form"); }, 220);
   });
   document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
     const i = +b.dataset.next, x = QS[i]; ans[x.key] = $("t-" + x.key).value.trim();
-    T.step("apply_q" + (i + 1), null, true); go(i + 2);
+    T.step("apply_q" + (x.n || i + 1), null, true); go(i + 2);
   });
 
   /* fit rules: can't start January 1, or under $250 to invest = not this round */
@@ -334,7 +336,7 @@ textarea:focus, input:focus{outline:2px solid var(--gold); outline-offset:1px; b
       $("sendErr").textContent = (err && err.message ? err.message + ". " : "") + "Please try again."; $("sendErr").style.display = "block"; return;
     }
     try { localStorage.setItem("ica-lead-kayla", JSON.stringify({ name: d.name, email: d.email, whatsapp: d.whatsapp })); if (id) localStorage.setItem("ica-leadid-kayla", id); } catch(e){}
-    T.step("apply_submit", { fit: fit ? "yes" : "no", src }, true);
+    T.step("apply_submit", { fit: fit ? "yes" : "no", src, following: ans.following || "" }, true);
     T.step(fit ? "apply_fit" : "apply_notfit", { why: why.join(",") }, true);
     await wait;
     fit ? showFit(d) : showNotFit(d, why);

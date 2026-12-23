@@ -238,13 +238,13 @@ window.ICA = {
                  ["To finally feel as good as I’m working for.", "rocky"],
                  ["To stop feeling overwhelmed and have peace with food.", "thorns"],
                  ["A body I’m proud of, and a family that eats this way because I showed them how freeing it is.", "good"]] },
-        /* Qualifier (Dec 13): yes / no, not scored. A "No" hides the 40 days on her page (result, guide and smaller products only). */
-        { type: "choice", key: "invest", part: "One last thing", q: "Are you willing to invest in yourself to fix this?",
-          qBy: { path: "Are you willing to invest in yourself to fix this?",
-                 rocky: "Are you willing to invest in yourself to fix this for good?",
-                 thorns: "Are you willing to invest in yourself to fix this?",
-                 good: "Would you be willing to invest in you and your family’s health to bring your table closer to God?" },
-          opts: [["Yes", "yes"], ["No", "no"]] }
+        /* Qualifier, not scored. Same ranges as the application (Dec 23, was yes / no). "Under $250" hides the 40 days on her page (result, guides and smaller products only). */
+        { type: "choice", key: "invest", part: "One last thing", q: "How much are you willing to invest in yourself to fix this?",
+          qBy: { path: "How much are you willing to invest in yourself to fix this?",
+                 rocky: "How much are you willing to invest in yourself to fix this for good?",
+                 thorns: "How much are you willing to invest in yourself to fix this?",
+                 good: "How much are you willing to invest in your family’s health to bring your table closer to God?" },
+          opts: [["Under $250", "u250"], ["$250 to $750", "250"], ["$750 to $1,000", "750"], ["$1,000 or more", "1000"]] }
       ],
 
       results: {

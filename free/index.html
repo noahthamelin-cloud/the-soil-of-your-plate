@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free guide | Kayla Bundy, The Biblical Nutritionist</title>
+<meta name="description" content="A free guide from Kayla Bundy, The Biblical Nutritionist.">
+<meta name="theme-color" content="#FAF8F4">
+<meta property="og:title" content="A free guide from Kayla Bundy">
+<meta property="og:description" content="Tell me where to reach you and it's yours.">
+<meta property="og:image" content="https://quiz.kaylabundy.com/assets/kayla/og-free-christmas.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/xplr/xplr-track.js"></script>
+<script src="/assets/kayla/guides.js?v=20261223"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--espresso:#3D2E1E;--cream:#FAF8F4;--gold:#C9A96E;--gold-ink:#8A6B37;--white:#FFFEFB;--muted:#76664F;--rule:#E7DECF;--err:#A4442F;--serif:"Playfair Display",Georgia,serif;--sans:"Jost","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--espresso);font:300 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+h1{font:italic 400 clamp(32px,8vw,46px)/1.12 var(--serif);margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 16px}
+a{color:inherit}
+main{max-width:940px;margin:0 auto;padding:18px 22px 20px}
+.who{font:italic 400 19px var(--serif);text-align:center;padding:18px 0 0}
+.cover{display:block;width:150px;height:auto;margin:0 auto 20px;border-radius:6px;box-shadow:0 18px 40px rgba(61,46,30,.26)}
+ul{list-style:none;padding:0;margin:0 0 24px}
+li{position:relative;padding-left:28px;margin:0 0 8px}
+li:before{content:"";position:absolute;left:0;top:.52em;width:14px;height:8px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.f{margin:0 0 13px}
+label{display:block;font-size:14.5px;font-weight:500;margin:0 0 5px}
+input{width:100%;border:1px solid var(--rule);border-radius:14px;background:var(--white);padding:14px 16px;font:400 16.5px var(--sans);color:var(--espresso)}
+input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.err{display:none;color:var(--err);font-size:14px;margin:5px 0 0}
+.bad .err{display:block}.bad input{border-color:var(--err)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 28px;margin-top:20px;border:0;border-radius:30px;background:var(--gold);color:var(--espresso);font:500 17px var(--sans);text-decoration:none;text-align:center;cursor:pointer}
+.btn:disabled{opacity:.55}.btn:focus-visible{outline:3px solid var(--espresso);outline-offset:3px}
+.small{font-size:13px;color:var(--muted);line-height:1.5;margin:14px 0 0}
+.next{border-top:1px solid var(--rule);margin-top:28px;padding-top:20px}
+.pick{display:flex;gap:16px;align-items:center;text-decoration:none;border:1px solid var(--rule);border-radius:16px;background:var(--white);padding:14px;margin:0 0 12px}.pick img{width:64px;border-radius:4px}.pick b{font:italic 400 21px/1.25 var(--serif)}
+footer{text-align:center;font-size:13px;color:var(--muted);padding:18px 0 34px}
+[hidden]{display:none!important}
+@media (min-width:780px){main{display:grid;grid-template-columns:360px 1fr;gap:64px;align-items:center;padding-top:44px}.cover{width:360px;margin:0}main.one{display:block;max-width:560px}}
+</style>
+</head>
+<body>
+<div class="who">Kayla Bundy</div>
+<main id="app"></main>
+<footer>&copy; Kayla Bundy &middot; <a href="/terms/">Terms and privacy</a></footer>
+<script>
+(() => {
+  const G = window.GUIDES || {}, app = document.getElementById("app"), $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
+  const q = new URLSearchParams(location.search);
+  const key = (location.pathname.split("/").filter(Boolean)[1] || q.get("g") || "").toLowerCase();
+  const g = Object.prototype.hasOwnProperty.call(G, key) ? G[key] : null;
+  const T = window.XPLRTrack ? XPLRTrack.init({ site: "kayla" }) : { step(){} };
+  /* no guide in the address: list them all */
+  if (!g) { app.className = "one"; app.innerHTML = `<h1>Free guides</h1>${Object.keys(G).map(k => `<a class="pick" href="/free/${esc(k)}${esc(location.search)}"><img src="${esc(G[k].cover)}" alt=""><b>${esc(G[k].title)}</b></a>`).join("")}`; return; }
+  document.title = g.title + " | Kayla Bundy";
+  T.step("free_land", { guide: key });
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch(e){ return {}; } };
+  const urlSrc = q.get("src") || q.get("utm_source");
+  if (urlSrc) try { localStorage.setItem("ica-src-kayla", JSON.stringify({ src: urlSrc.slice(0, 60) })); } catch(e){}
+  const src = (urlSrc || read("ica-src-kayla").src || "direct").slice(0, 60), old = read("ica-lead-kayla");
+  const field = (k, l, type, ac, err, v) => `<div class="f" data-f="${k}"><label for="${k}">${l}</label><input id="${k}" type="${type}" autocomplete="${ac}" value="${esc(v || "")}"><p class="err">${err}</p></div>`;
+  app.innerHTML = `<img class="cover" src="${esc(g.cover)}" width="720" height="1080" alt="Cover of ${esc(g.title)}">
+    <div id="side"><h1>${esc(g.title)}</h1><p>${esc(g.lead)}</p><ul>${g.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+    <form id="form" novalidate>
+      ${field("name", "First name", "text", "given-name", "Add your first name.", old.name)}
+      ${field("phone", "Phone number", "tel", "tel", "Add a phone number I can reach you on.", old.whatsapp)}
+      ${field("email", "Email", "email", "email", "Add your email.", old.email)}
+      <button class="btn" id="send" type="submit">Get my free guide</button>
+      <p class="err" id="sendErr" role="alert"></p>
+      <p class="small">By tapping the button you agree that Kayla and her team can contact you by text or email about this guide, the 40-Day Family Table and the Biblical Eating Academy. Unsubscribe or reply STOP anytime.</p>
+    </form></div>`;
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    const d = { name: $("name").value.trim(), whatsapp: $("phone").value.trim(), email: $("email").value.trim() };
+    const bad = { name: !d.name, phone: d.whatsapp.replace(/\D/g, "").length < 7, email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) };
+    Object.keys(bad).forEach(k => document.querySelector(`[data-f="${k}"]`).classList.toggle("bad", bad[k]));
+    const firstBad = Object.keys(bad).find(k => bad[k]); if (firstBad) return $(firstBad).focus();
+    const b = $("send"); b.disabled = true; b.textContent = "One second"; $("sendErr").style.display = "none";
+    try {
+      const r = await fetch("/.netlify/functions/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        coach: "kayla", assessment: "free", assessment_title: "Free guide", pattern: key, pattern_label: g.title, lead: d,
+        meta: { src, campaign: q.get("utm_campaign") || "", ref: document.referrer || "", page: location.href, funnel: "free" } }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong");
+      try { localStorage.setItem("ica-lead-kayla", JSON.stringify(d)); if (j.id && !localStorage.getItem("ica-leadid-kayla")) localStorage.setItem("ica-leadid-kayla", j.id); } catch(x){}
+      T.step("free_submit", { guide: key }, true); done(d);
+    } catch (x) { b.disabled = false; b.textContent = "Get my free guide"; $("sendErr").textContent = (x.message === "Failed to fetch" || x.message === "Load failed" ? "That didn't go through" : x.message) + ". Please try again."; $("sendErr").style.display = "block"; }
+  };
+  function done(d){
+    const n = d.name.split(/\s+/)[0];
+    $("side").innerHTML = `<h1 tabindex="-1" id="ok">It's ready, ${esc(n.charAt(0).toUpperCase() + n.slice(1))}</h1><p>Tap below to open it, then save it to your phone so you have it in the kitchen.</p>
+      <a class="btn" id="open" href="${esc(g.pdf)}" target="_blank" rel="noopener">Open my guide</a>
+      <div class="next"><p>Want to know why eating well hasn't stuck in your home yet? My quiz takes 2 minutes.</p><a href="/?utm_source=free_${esc(key)}">Take the quiz</a></div>`;
+    $("open").onclick = () => T.step("free_open", { guide: key }, true);
+    window.scrollTo(0, 0); $("ok").focus({ preventScroll: true });
+  }
+})();
+</script>
+</body>
+</html>

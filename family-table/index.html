@@ -20,6 +20,7 @@
 
 <script src="/.netlify/functions/sale"></script>
 <script src="/assets/kayla/offer.js?v=20261223"></script>
+<script src="/assets/kayla/guides.js?v=20261223"></script>
 <script>
 /* =====================================================================
    SALES PAGE SETTINGS  |  The 40-Day Family Table
@@ -404,6 +405,9 @@ body.personal .hero h1{font-size:clamp(30px,8vw,48px)}
 .tcar-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
 .tcb{width:40px;height:40px;border-radius:50%;border:1px solid var(--espresso);background:var(--espresso);color:var(--cream);font-size:17px;cursor:pointer}
 .tdots{display:flex;gap:6px}.tdots i{width:7px;height:7px;border-radius:50%;background:var(--rule);display:block}.tdots i.on{background:var(--gold-ink);width:18px;border-radius:4px}
+/* free guides from guides.js, after the smaller products */
+.freeg{display:flex;gap:20px;align-items:center}.freeg img{width:104px;height:auto;flex:none;border-radius:5px;box-shadow:0 10px 22px rgba(61,46,30,.22)}.freeg>div{flex:1;min-width:0}
+@media (max-width:420px){.freeg{gap:14px;align-items:flex-start}.freeg img{width:84px}}
 /* free guide */
 .later{padding:40px 0 46px;background:var(--linen)}
 .dmcard{background:var(--espresso);color:var(--cream);border-radius:18px;padding:26px 24px;text-align:center;margin-bottom:26px}
@@ -705,6 +709,12 @@ html,body{overflow-x:clip}
         <p class="pp"><b>${esc(x.price)}</b> <span>${esc(x.note)}</span></p>
         <a class="btn block${i === 0 ? "" : " soft"}" href="${esc(x.url)}" target="_blank" rel="noopener" data-prod="${k}">${esc(x.button)}</a>
       </div>`; }).join("")}
+      ${Object.entries(window.GUIDES || {}).filter(([, x]) => x.quizUntil && Date.parse(x.quizUntil) > Date.now()).map(([k, x]) => `<div class="prod freeg"><img src="${esc(x.cover)}" alt="Cover of ${esc(x.title)}" loading="lazy"><div>
+        <p class="pk">Free for you</p>
+        <h3>${esc(x.title)}</h3>
+        <p>${esc(x.quizBody)}</p>
+        <a class="btn block soft" href="${esc(x.pdf)}" target="_blank" rel="noopener" data-freeguide="${esc(k)}">Download it free</a>
+      </div></div>`).join("")}
       </div></div>`; })()}
     <div class="fitb"><div class="wrap">
       <p class="fk2">Or let me plan the whole thing for you</p>
@@ -718,7 +728,7 @@ html,body{overflow-x:clip}
   you.hidden = false; document.body.classList.add("personal", "leadfirst");
   /* quiz qualifier: she said she isn't ready to invest, so she gets her result, the free guide and the smaller products only */
   { let no = qp.get("inv") === "0";
-    try { const ans = st.answers || {}, ai = 7; if (ans[ai] === 1) no = true; } catch(e){}
+    try { const v = localStorage.getItem("ft-inv"); if (v ? v === "0" : (st.iv !== 2 && (st.answers || {})[7] === 1)) no = true; } catch(e){}
     if (no) document.body.classList.add("noinvest"); }
   /* hero: her name on it, video straight after her result */
   const hk = document.querySelector(".hero .k"); if (hk) hk.textContent = (first ? first + ", this" : "This") + " is the 40-Day Family Table · Starts January 1";
@@ -907,6 +917,7 @@ html,body{overflow-x:clip}
     pop.querySelector(".gx").addEventListener("click", () => { T.step("guide_pop_close"); hide(); });
     $("gpopGo").addEventListener("click", () => { T.step("guide_pop_click", null, true); T.step("guide_click", { from: "popup" }, true); markLead("guide_click", { from: "popup" }); hide(); });
   })();
+  document.querySelectorAll("[data-freeguide]").forEach(a => a.addEventListener("click", () => { T.step("free_open", { guide: a.dataset.freeguide }, true); markLead("guide_click", { guide: a.dataset.freeguide }); }));
   document.querySelectorAll("[data-track=guide_click]").forEach(a => a.addEventListener("click", () => markLead("guide_click", { from: a.hasAttribute("data-guide-top") ? "result" : "bottom" })));
   document.querySelectorAll("#you [data-prod]").forEach(a => a.addEventListener("click", () => { T.step("products_click", { from: "quiz", product: a.dataset.prod }, true); markLead("products_click", { product: a.dataset.prod }); }));
   $("priceCard").querySelectorAll("a.btn").forEach(a => a.setAttribute("data-track", "checkout_click"));

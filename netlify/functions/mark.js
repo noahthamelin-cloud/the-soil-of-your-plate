@@ -43,6 +43,10 @@ exports.handler = async (event) => {
       row.events = row.events || {}; if (!row.events.products_click) row.events.products_click = row.products[k];
       await store.setJSON(id, row); return res(200, { ok: true });
     }
+    if (ev === "guide_click" && /^[a-z0-9-]{2,30}$/.test(String(p.guide || ""))) {   // one of the free guides in assets/kayla/guides.js
+      row.guides = Object.assign({}, row.guides || {}); if (!row.guides[p.guide]) { row.guides[p.guide] = new Date().toISOString(); await store.setJSON(id, row); }
+      return res(200, { ok: true });
+    }
     row.events = row.events || {};
     /* price step (bf, holiday, last, earlyaccess) and pay-in-full vs plan, for "package" and "cash collected" in the admin */
     const TIERS = ["earlyaccess", "bf", "holiday", "xmas", "last"];

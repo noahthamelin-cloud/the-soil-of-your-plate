@@ -15,6 +15,15 @@
   from = "/guide"
   to = "/assets/pdfs/Biblical-Eating-Foundation-Guide.pdf"
   status = 302
+# Free guide sign-up pages: /free/christmas, and /free/<key> for every guide in assets/kayla/guides.js
+[[redirects]]
+  from = "/christmas"
+  to = "/free/christmas"
+  status = 302
+[[redirects]]
+  from = "/free/*"
+  to = "/free/index.html"
+  status = 200
 [[redirects]]
   from = "/*"
   to = "/index.html"
