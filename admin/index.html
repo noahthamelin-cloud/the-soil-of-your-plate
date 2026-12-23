@@ -52,6 +52,13 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .stat{background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:14px 16px}
 .stat b{font-family:var(--serif); font-size:34px; font-weight:600; line-height:1; display:block}
 .stat span{font-size:13px; color:var(--muted)}
+.textbar{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:var(--night);color:var(--night-ink);border:1px solid var(--rule);border-radius:14px;padding:14px 18px;margin:14px 0 12px;cursor:pointer;font:inherit;scroll-margin-top:12px}
+.textbar b{display:block;font-size:17px;font-weight:500}.textbar small{display:block;font-size:14px;opacity:.85;margin-top:1px}.textbar i{font-style:normal;font-size:26px;line-height:1}
+#list{grid-template-columns:minmax(0,1fr)}.stats[hidden],.controls[hidden]{display:none}
+.trow{display:flex;min-width:0;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px 12px 10px 16px}
+.trow.done{opacity:.72}.trow.going{opacity:.45}.tname{flex:1;min-width:0;background:none;border:0;padding:4px 0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.tname b{display:block;font-size:17px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tname small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .btn,.trow .chip{flex:none}.tdone{margin:18px 0 2px;font-size:16px}
 .controls{display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:14px}
 @media (min-width:600px){ .controls{grid-template-columns:1.4fr 1fr 1fr auto} }
 .controls input,.controls select{width:100%; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:11px 14px; outline:none; min-height:46px}
@@ -248,7 +255,7 @@ function renderLogin(msg){
 
 async function api(body){
   try {
-    const r = await fetch("/.netlify/functions/leads", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+    const r = await fetch("/.netlify/functions/leads", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body), keepalive: true });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { ok:false, error: j.error || `Request failed (${r.status})` };
     return Object.assign({ ok:true }, j);
@@ -401,10 +408,20 @@ const wa = n => "https://wa.me/" + String(n||"").replace(/\D/g, "");
 const VIA = [["text","Text"],["email","Email"],["whatsapp","WhatsApp"],["instagram","Instagram"],["call","Call"]];
 const viaText = l => (l.followed_via || []).map(v => (VIA.find(x => x[0] === v) || [v, v])[1]).join(", ");
 const mail = (to, t) => "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Your quiz result") + "&body=" + encodeURIComponent(t);
+/* ---------- Text list: everyone with a phone number who hasn't paid, one tap each. Change ROUND when a new text campaign starts and the ticks reset. ---------- */
+const ROUND = "xmas-2026";
+const phoneKey = l => { const d = String(l.whatsapp || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-10) : ""; };
+const textedAt = l => (l.rounds || {})[ROUND] || "";
+const textList = leads => {
+  const paid = new Set(data.leads.filter(l => ev(l).paid && phoneKey(l)).map(phoneKey)), sent = new Set(data.leads.filter(l => textedAt(l) && phoneKey(l)).map(phoneKey)), seenNo = new Set(), out = [];
+  leads.forEach(l => { const k = phoneKey(l); if (!k || paid.has(k) || seenNo.has(k)) return; seenNo.add(k); out.push({ l: data.leads.find(x => phoneKey(x) === k && textedAt(x)) || l, done: sent.has(k) }); });   // same number twice = one row
+  return out;
+};
 const filtered = () => data.leads.filter(l =>
   inRange(l.created_at) &&
   (!view.status || (view.status === "apply" ? isApp(l) : view.status === "follow" ? needsFollow(l) : view.status === "checkout" ? (ev(l).checkout_click && !ev(l).paid) : view.status === "clicked" ? ["clicked","checkout","paid"].includes(stage(l)) : stage(l) === view.status)) &&
   (!view.assessment || l.assessment_id === view.assessment) &&
+  (!view.contact || (view.contact === "phone" ? !!phoneKey(l) : !!l.email)) &&
   (!view.pattern || l.pattern_label === view.pattern) &&
   (!view.q || [l.name,l.whatsapp,l.email,l.instagram,l.pattern_label,l.source].join(" ").toLowerCase().includes(view.q.toLowerCase())));
 
@@ -459,12 +476,14 @@ function renderApp(){
     <div style="display:flex;gap:8px"><button class="btn ghost sm" id="refresh">Refresh</button><button class="btn ghost sm" id="out">Sign out</button></div>
   </div></div>
   <div class="wrap">
-    <div class="tabs" role="tablist"><button class="tab ${view.tab !== "funnel" ? "on" : ""}" data-tab="leads">Leads</button><button class="tab ${view.tab === "funnel" ? "on" : ""}" data-tab="funnel">Funnel</button><button class="tab ${view.tab === "links" ? "on" : ""}" data-tab="links">Links</button></div>
+    <div class="tabs" role="tablist"><button class="tab ${view.tab === "leads" ? "on" : ""}" data-tab="leads">Leads</button><button class="tab ${view.tab === "funnel" ? "on" : ""}" data-tab="funnel">Funnel</button><button class="tab ${view.tab === "links" ? "on" : ""}" data-tab="links">Links</button></div>
   </div>
   <div class="wrap" id="tab-funnel" ${view.tab === "funnel" ? "" : "hidden"}></div>
   <div class="wrap" id="tab-links" ${view.tab === "links" ? "" : "hidden"}>${view.tab === "links" ? linksHTML() : ""}</div>
   <div class="wrap" id="tab-leads" ${view.tab === "funnel" || view.tab === "links" ? "hidden" : ""}>
-    <div class="stats">
+    ${(() => { const t = textList(data.leads), left = t.filter(x => !x.done).length;
+      return t.length ? `<button class="textbar${view.texting ? " on" : ""}" id="textmode"><span><b>${view.texting ? "Back to all leads" : "Text follow-ups"}</b><small>${left ? `${left} still to text \u00b7 ${t.length - left} of ${t.length} done` : `All ${t.length} texted`}</small></span><i aria-hidden="true">${view.texting ? "\u00d7" : "\u203a"}</i></button>` : ""; })()}
+    <div class="stats"${view.texting ? " hidden" : ""}>
       ${(() => { const sold = data.leads.filter(l => ev(l).paid && inRange(ev(l).paid)).map(pkg).filter(Boolean); const got = sold.reduce((a, k) => a + k.got, 0), due = sold.reduce((a, k) => a + k.due, 0);
         return `<button class="stat money" data-k="cash"><b>${money(got)}</b><span>Cash collected \u00b7 ${sold.length} ${sold.length === 1 ? "sale" : "sales"}${due ? ` \u00b7 ${money(due)} still to come on plans` : ""}</span><small>See who \u203a</small></button>`; })()}
       ${data.leads.some(isApp) ? `<button class="stat" data-k="apply"><b>${data.leads.filter(l => inRange(l.created_at) && isApp(l)).length}</b><span>Applications \u00b7 ${data.leads.filter(l => inRange(l.created_at) && isApp(l) && l.pattern === "fit").length} great fit</span><small>See who \u203a</small></button>` : ""}
@@ -476,10 +495,11 @@ function renderApp(){
       ${(() => { const w = data.leads.filter(l => inRange(l.created_at) && l.watchtime && l.watchtime.s); return w.length ? `<button class="stat" data-k="watch"><b>${mmss(w.reduce((a, l) => a + l.watchtime.s, 0) / w.length)}</b><span>Average video watch (${w.length} ${w.length === 1 ? "lead" : "leads"})</span><small>See who \u203a</small></button>` : ""; })()}
       <button class="stat" data-k="new"><b>${newCount}</b><span>New since your last visit</span><small>See who \u203a</small></button>
     </div>
-    <div class="controls">
+    <div class="controls"${view.texting ? " hidden" : ""}>
       <select id="fr">${[["all","All time"],["today","Today"],["yesterday","Yesterday"],["7","Last 7 days"],["since","From a date"]].map(([v,t]) => `<option value="${v}" ${view.range===v?"selected":""}>${t}</option>`).join("")}</select>
       <input type="date" id="fs" value="${esc(view.since)}" ${view.range === "since" ? "" : "hidden"}>
       <select id="fst"><option value="">Everyone</option>${[["follow","Needs a follow-up"],["followed","Followed up"],["checkout","Reached checkout"],["paid","Paid"],["apply","Applications"]].map(([v,t]) => `<option value="${v}" ${view.status===v?"selected":""}>${t}</option>`).join("")}</select>
+      <select id="fc"><option value="">Phone or email</option>${[["phone","Has a phone number"],["email","Has an email"]].map(([v,t]) => `<option value="${v}" ${view.contact===v?"selected":""}>${t}</option>`).join("")}</select>
       <input id="q" placeholder="Search name, email, handle, source" value="${esc(view.q)}">
       <select id="fa"><option value="">All assessments</option>${assessments.map(a => { const id = (data.leads.find(l => (l.assessment_title||l.assessment_id)===a)||{}).assessment_id; return `<option value="${esc(id)}" ${view.assessment===id?"selected":""}>${esc(a)}</option>`; }).join("")}</select>
       <select id="fp"><option value="">All patterns</option>${patterns.map(p => `<option ${view.pattern===p?"selected":""}>${esc(p)}</option>`).join("")}</select>
@@ -498,6 +518,8 @@ function renderApp(){
   document.getElementById("fs").onchange = e => { view.since = e.target.value; renderApp(); };
   document.getElementById("fst").onchange = e => { view.status = e.target.value; renderApp(); };
   document.querySelectorAll("button.stat[data-k]").forEach(b => b.onclick = () => { const key = b.dataset.k, k = STATS[key]; if (k) showList(k.title, data.leads.filter(l => (key === "cash" ? ev(l).paid && inRange(ev(l).paid) : inRange(l.created_at)) && k.f(l, seen)), k); });
+  document.getElementById("fc").onchange = e => { view.contact = e.target.value; renderApp(); };
+  const tm = document.getElementById("textmode"); if (tm) tm.onclick = () => { view.texting = !view.texting; renderApp(); window.scrollTo(0, 0); };
   document.getElementById("fa").onchange = e => { view.assessment = e.target.value; renderList(seen); };
   document.getElementById("fp").onchange = e => { view.pattern = e.target.value; renderList(seen); };
   document.getElementById("csv").onclick = exportCsv;
@@ -507,7 +529,32 @@ function renderApp(){
   if (data.leads.length) try { localStorage.setItem(seenKey(), data.leads[0].created_at); } catch(e){}
 }
 
+function renderTexts(el){
+  const all = textList(data.leads), todo = all.filter(x => !x.done), done = all.filter(x => x.done);
+  if (!all.length){ el.innerHTML = `<p class="empty">Nobody has left a phone number yet.</p>`; return; }
+  const row = ({ l, done }) => `<div class="trow${done ? " done" : ""}"><button class="tname" data-id="${l.id}"><b>${esc(l.name || "No name")}</b><small>${esc(l.whatsapp)} \u00b7 ${esc(isApp(l) ? "Application" : l.pattern_label || "Quiz")}</small></button>
+    ${done ? `<span class="chip fu">\u2713 Texted</span><button class="btn ghost sm" data-untext="${l.id}">Undo</button>`
+      : `<a class="btn ghost sm" data-text="${l.id}" data-via="whatsapp" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" data-text="${l.id}" data-via="text" href="${sms(l.whatsapp, followText(l))}">Text</a>`}</div>`;
+  el.innerHTML = `<p class="fmsg">${esc(FIRST.replace("{name}", "[her name]"))}</p>
+    ${todo.length ? todo.map(row).join("") : `<p class="empty">Everyone here has been texted.</p>`}
+    ${done.length ? `<h3 class="tdone">Texted (${done.length})</h3>${done.map(row).join("")}` : ""}`;
+  el.querySelectorAll(".tname").forEach(b => b.onclick = () => openLead(b.dataset.id));
+  /* tapping Text opens Messages with the text typed in, and ticks her off */
+  const save = async (id, on, via) => {
+    const l = data.leads.find(x => x.id === id); if (!l) return;
+    const before = JSON.stringify({ r: l.rounds, f: l.followed_at, v: l.followed_via });
+    const send = api({ pin: session.pin, action: "followed", id, on, round: ROUND, via: via ? [via] : undefined });
+    const r = await send;
+    if (!r.ok) { const b = JSON.parse(before); l.rounds = b.r; l.followed_at = b.f; l.followed_via = b.v; renderApp(); return toast(r.error || "Couldn\u2019t save that tick"); }
+    ["rounds", "followed_at", "followed_via"].forEach(k => { if (r.lead && r.lead[k]) l[k] = r.lead[k]; else delete l[k]; });
+    renderApp(); toast(on ? "Ticked off" : "Back on the list");
+  };
+  el.querySelectorAll("[data-text]").forEach(a => a.onclick = () => { a.closest(".trow").classList.add("going"); save(a.dataset.text, true, a.dataset.via); });
+  el.querySelectorAll("[data-untext]").forEach(b => b.onclick = () => { b.disabled = true; save(b.dataset.untext, false); });
+}
+
 function renderList(seen){
+  if (view.texting) return renderTexts(document.getElementById("list"));
   const rows = filtered();
   const el = document.getElementById("list");
   if (!rows.length){ el.innerHTML = `<p class="empty">${data.leads.length ? "No leads match that filter." : "No leads yet. Share the assessment link and they\u2019ll show up here."}</p>`; return; }
