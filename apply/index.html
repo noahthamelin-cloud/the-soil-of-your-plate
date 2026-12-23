@@ -13,7 +13,8 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <script src="/assets/xplr/xplr-track.js"></script>
-<script src="/assets/kayla/offer.js?v=20261210"></script>
+<script src="/.netlify/functions/sale"></script>
+<script src="/assets/kayla/offer.js?v=20261223"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -353,7 +354,7 @@ textarea:focus, input:focus{outline:2px solid var(--gold); outline-offset:1px; b
     return steps.find(s => s.t > now) || null;
   };
   const money = v => "$" + Number(v).toLocaleString("en-US");
-  const endsText = s => new Date(s.ends).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
+  const endsText = s => new Date(s.ends).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" }) + (s.id === "xmas" ? " at " + new Date(s.ends).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " Eastern" : "");
   const live = u => u && !/^PASTE_/.test(u);
   const checkoutUrl = (u, promo, email) => { if (!live(u)) return null;
     try { const x = new URL(u); x.searchParams.set("client_reference_id", (src + "_apply").replace(/[^\w-]/g, "").slice(0, 200)); if (email) x.searchParams.set("prefilled_email", email); if (promo) x.searchParams.set("prefilled_promo_code", promo); return x.toString(); } catch(e){ return u; } };
@@ -366,11 +367,17 @@ textarea:focus, input:focus{outline:2px solid var(--gold); outline-offset:1px; b
     const price = cur ? `
       <div class="price" id="priceCard">
         <p class="k">Total value ${money(total)}</p>
+        ${planU && cur.planPay ? `
+        <p class="yours">Yours for ${cur.planCount || 3} easy payments of</p>
+        <div class="now">$${cur.planPay}</div>
+        <p class="ends">every 2 weeks. ${nextStep ? `${esc(cur.label)} ends ${esc(endsText(cur))}, then it goes up.` : `Doors close ${esc(endsText(cur))}.`}${left ? ` That's ${left} ${left === 1 ? "day" : "days"} from now.` : ""}</p>
+        <a class="btn block" data-plan="1" href="${esc(planU)}">Start with $${cur.planPay} today</a>
+        ${full ? `<p class="plan">Or <a data-plan="0" href="${esc(full)}">pay $${cur.price} in full</a></p>` : ""}` : `
         <p class="yours">Yours for</p>
         <div class="now">$${cur.price}</div>
         <p class="ends">${nextStep ? `${esc(cur.label)} ends ${esc(endsText(cur))}. After that it goes up to $${nextStep.price}.` : `Doors close ${esc(endsText(cur))}.`}${left ? ` That's ${left} ${left === 1 ? "day" : "days"} from now.` : ""}</p>
         ${full ? `<a class="btn block" data-plan="0" href="${esc(full)}">Claim my family&rsquo;s spot</a>` : `<a class="btn block" aria-disabled="true">Checkout opens soon</a>`}
-        ${planU ? `<p class="plan">Or <a data-plan="1" href="${esc(planU)}">${esc(cur.plan)}</a></p>` : ""}
+        ${planU ? `<p class="plan">Or <a data-plan="1" href="${esc(planU)}">${esc(cur.plan)}</a></p>` : ""}`}
         <p class="small">All sales final, backed by the Family Table Promise. <a href="${A.terms}">Terms</a></p>
       </div>`
       : `<div class="price"><h3 style="color:var(--cream)">${esc(O.closed.title)}</h3><p class="ends">${esc(O.closed.body)}</p><a class="btn block" href="${esc(O.closed.url)}" target="_blank" rel="noopener">${esc(O.closed.button)}</a></div>`;
