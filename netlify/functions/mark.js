@@ -2,7 +2,7 @@
 // Called by the quiz results page, the sales page and the welcome page with the lead id the submit function returned.
 // Env: COACH_SLUG. Only the events in EVENTS are accepted, and only for a lead that already exists.
 const { getStore, connectLambda } = require("@netlify/blobs");
-const EVENTS = new Set(["results_click", "checkout_click", "paid", "dm_click", "vsl_play", "seen", "seen2", "watch", "watchtime", "products_click"]);
+const EVENTS = new Set(["results_click", "checkout_click", "paid", "dm_click", "vsl_play", "seen", "seen2", "watch", "watchtime", "products_click", "guide_click"]);
 const res = (c, b) => ({ statusCode: c, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(b) });
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return res(405, { error: "POST only" });
@@ -45,7 +45,7 @@ exports.handler = async (event) => {
     }
     row.events = row.events || {};
     /* price step (bf, holiday, last, earlyaccess) and pay-in-full vs plan, for "package" and "cash collected" in the admin */
-    const TIERS = ["earlyaccess", "bf", "holiday", "last"];
+    const TIERS = ["earlyaccess", "bf", "holiday", "xmas", "last"];
     const tier = TIERS.includes(String(p.tier || "")) ? String(p.tier) : "", plan = +p.plan === 1;
     let changed = false;
     if (ev === "checkout_click" && (tier || "plan" in p)) { row.checkout = { tier: tier || (row.checkout || {}).tier || "", plan, at: new Date().toISOString() }; changed = true; }

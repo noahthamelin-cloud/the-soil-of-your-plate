@@ -32,11 +32,21 @@ exports.handler = async (event) => {
       await store.setJSON(id, row); return json(200, { lead: row });
     } catch (e) { return json(502, { error: "Could not update the lead", detail: String(e.message || e) }); }
   }
+  if (p.action === "sale") {   // the 48-hour sale switch: on = 48 hours from now (never past the day doors close), off = back to the normal price
+    try { const store = getStore("settings"); const cap = Date.parse("2026-12-31T23:59:59-05:00"), now = Date.now();
+      if (!p.on) { await store.setJSON("sale", { ends: null, off_at: new Date().toISOString() }); return json(200, { sale: null }); }
+      if (now >= cap) return json(400, { error: "Doors have closed for this group." });
+      const old = await store.get("sale", { type: "json" });
+      if (old && Date.parse(old.ends) > now) return json(200, { sale: old });   // already running: a second tap never adds time
+      const sale = { started: new Date(now).toISOString(), ends: new Date(Math.min(now + 48 * 36e5, cap)).toISOString() };
+      await store.setJSON("sale", sale); return json(200, { sale });
+    } catch (e) { return json(502, { error: "Could not change the sale", detail: String(e.message || e) }); }
+  }
   if (p.action === "paid") {   // Kayla closed her in the DMs, or she paid on a different phone: mark (or unmark) by hand
     const id = String(p.id || ""); if (!/^[\w-]{10,60}$/.test(id)) return json(400, { error: "Bad lead id" });
     try { const store = getStore("leads"); const row = await store.get(id, { type: "json" }); if (!row) return json(404, { error: "That lead is gone." });
       row.events = row.events || {};
-      const TIERS = ["earlyaccess", "bf", "holiday", "last"];
+      const TIERS = ["earlyaccess", "bf", "holiday", "xmas", "last"];
       if (p.on) {
         if (!row.events.paid) { row.events.paid = new Date().toISOString(); row.paid_by_hand = true; }
         if (p.purchase && typeof p.purchase === "object") {   // package she bought and payments received so far (set or corrected in the admin)
@@ -64,6 +74,7 @@ exports.handler = async (event) => {
     const { blobs } = await store.list();
     const keys = blobs.map(b => b.key).sort().reverse().slice(0, 2000);   // newest first (keys start with the timestamp)
     const leads = (await Promise.all(keys.map(k => store.get(k, { type: "json" }).catch(() => null)))).filter(Boolean);
-    return json(200, { coach: { slug: COACH_SLUG || "coach", name: COACH_NAME || COACH_SLUG || "Leads" }, leads });
+    const sale = await getStore("settings").get("sale", { type: "json" }).catch(() => null);
+    return json(200, { sale, coach: { slug: COACH_SLUG || "coach", name: COACH_NAME || COACH_SLUG || "Leads" }, leads });
   } catch (e) { return json(502, { error: "Could not read the leads store", detail: String(e.message || e) }); }
 };
