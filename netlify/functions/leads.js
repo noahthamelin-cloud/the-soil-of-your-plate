@@ -19,6 +19,14 @@ exports.handler = async (event) => {
     const id = String(p.id || ""); if (!/^[\w-]{10,60}$/.test(id)) return json(400, { error: "Bad lead id" });
     try { const store = getStore("leads"); const row = await store.get(id, { type: "json" }); if (!row) return json(404, { error: "That lead is gone." });
       const VIA = ["text", "email", "whatsapp", "instagram", "call"];   // how Kayla reached her
+      if (p.round !== undefined) {   // text list: tick (or untick) her for one text campaign without losing older follow-up notes
+        const r = String(p.round); if (!/^[\w-]{2,24}$/.test(r)) return json(400, { error: "Bad round" });
+        row.rounds = Object.assign({}, row.rounds || {});
+        if (p.on) { const now = new Date().toISOString(); row.rounds[r] = now; row.followed_at = row.followed_at || now;
+          row.followed_via = [...new Set([...(row.followed_via || []), ...(Array.isArray(p.via) ? p.via.filter(v => VIA.includes(v)) : [])])]; }
+        else { if (row.followed_at && row.followed_at === row.rounds[r]) { delete row.followed_at; delete row.followed_via; } delete row.rounds[r]; }
+        await store.setJSON(id, row); return json(200, { lead: row });
+      }
       if (p.on) { row.followed_at = row.followed_at || new Date().toISOString(); if (Array.isArray(p.via)) row.followed_via = p.via.filter(v => VIA.includes(v)); }
       else { delete row.followed_at; delete row.followed_via; }
       await store.setJSON(id, row); return json(200, { lead: row });
