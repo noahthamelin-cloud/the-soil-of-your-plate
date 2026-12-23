@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF8F4; --surface:#FFFEFB; --ink:#3D2E1E; --muted:#76664F; --rule:#E7DECF; --gold:#8A6B37; --gold-lt:#C9A96E; --night:#3D2E1E; --night-ink:#FAF8F4; --sand:#F3EDE3; --rust:#9C5B3B; --err:#A33B2E; --ok:#4F7A4A;
+  --serif:"Playfair Display", Georgia, serif; --sans:"Jost", "Helvetica Neue", Arial, sans-serif;
+  --panel:var(--surface); --hairline:var(--rule); --steel:var(--muted); --verdant:var(--gold); --porcelain:var(--bg); --display:var(--serif);
+  color-scheme: light; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#0E0D0B; --surface:#1A1814; --ink:#F2EBDD; --muted:#A79C88; --rule:#3A342B; --gold:#D8B66E; --sand:#24211C; --err:#E07A6A; --ok:#8FBB88; color-scheme: dark; } }
+:root[data-theme="dark"]{ --bg:#0E0D0B; --surface:#1A1814; --ink:#F2EBDD; --muted:#A79C88; --rule:#3A342B; --gold:#D8B66E; --sand:#24211C; --err:#E07A6A; --ok:#8FBB88; color-scheme: dark; }
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%} body{margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased}
+button,input,select{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.wrap{max-width:760px; margin:0 auto; padding:0 18px}
+h1,h2,h3{font-family:var(--serif); font-weight:600; margin:0}
+.btn{display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 20px; border-radius:24px; border:0; background:var(--gold-lt); color:#000; font-weight:500; font-size:15px; cursor:pointer; text-decoration:none; white-space:nowrap}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--rule)}
+.btn.del{background:transparent; color:#9A3B2A; border:1px solid #E2B9AE; margin-left:auto}
+.btn.del.armed{background:#9A3B2A; color:#fff; border-color:#9A3B2A}
+.btn.sm{min-height:38px; padding:0 14px; font-size:14px}
+.btn[disabled]{opacity:.4; cursor:not-allowed}
+
+/* login */
+.login{min-height:100vh; min-height:100dvh; background:var(--night); color:var(--night-ink); display:flex; align-items:center}
+.login .card{width:100%; max-width:400px; margin:0 auto; padding:0 22px}
+.login h1{font-size:40px; font-weight:500; line-height:1.05; margin-bottom:6px}
+.login p{color:#A79C88; margin:0 0 26px; font-weight:300}
+.login label{display:block; font-size:13px; color:#A79C88; margin:0 0 6px}
+.login input{width:100%; background:#141210; border:1px solid #3A342B; border-radius:12px; color:var(--night-ink); padding:14px 16px; font-size:17px; margin-bottom:16px; outline:none}
+.login input:focus{border-color:var(--gold-lt)}
+.login .btn{width:100%; min-height:52px}
+.login .err{color:#E07A6A; font-size:14px; min-height:20px; margin:10px 0 0}
+
+/* app */
+.bar{position:sticky; top:0; z-index:5; background:var(--night); color:var(--night-ink); padding:14px 0}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--night)}
+.bar .wrap{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.bar h1{font-size:24px; font-weight:500}
+.bar small{display:block; font-size:12px; color:#A79C88; font-family:var(--sans)}
+.bar .btn.ghost{color:var(--night-ink); border-color:#3A342B}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0}
+.stat{background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:14px 16px}
+.stat b{font-family:var(--serif); font-size:34px; font-weight:600; line-height:1; display:block}
+.stat span{font-size:13px; color:var(--muted)}
+.textbar{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:var(--night);color:var(--night-ink);border:1px solid var(--rule);border-radius:14px;padding:14px 18px;margin:14px 0 12px;cursor:pointer;font:inherit;scroll-margin-top:12px}
+.textbar b{display:block;font-size:17px;font-weight:500}.textbar small{display:block;font-size:14px;opacity:.85;margin-top:1px}.textbar i{font-style:normal;font-size:26px;line-height:1}
+#list{grid-template-columns:minmax(0,1fr)}.stats[hidden],.controls[hidden]{display:none}
+.tab{white-space:nowrap}@media (max-width:460px){.tabs .tab{padding-left:13px;padding-right:13px}}
+.tabs{flex-wrap:wrap}.trow.tname{width:100%;padding:12px 16px;background:var(--surface);border:1px solid var(--rule)}
+.find{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:13px 16px;margin:14px 0 4px}.find:focus{outline:2px solid var(--gold);outline-offset:1px}.fcount{margin:8px 2px 2px;color:var(--muted);font-size:14.5px}#found{margin-top:4px;padding-bottom:40px}#found[hidden]{display:none}
+.fh2{font-size:20px;margin:26px 0 10px}
+.salebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px 12px 18px;margin:0 0 14px}
+.salebar p{margin:0;flex:1 1 170px}.salebar b{display:block;font-size:17px;font-weight:500}.salebar small{display:block;font-size:14px;color:var(--muted)}.salebar>div{display:flex;gap:8px}
+.salebar.live{border:2px solid var(--ok)}.salebar.ask{border:2px solid var(--gold)}
+.trow{display:flex;min-width:0;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px 12px 10px 16px}
+.trow.done{opacity:.72}.trow.going{opacity:.45}.tname{flex:1;min-width:0;background:none;border:0;padding:4px 0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.tname b{display:block;font-size:17px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tname small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .btn,.trow .chip{flex:none}.tdone{margin:18px 0 2px;font-size:16px}
+.controls{display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:14px}
+@media (min-width:600px){ .controls{grid-template-columns:1.4fr 1fr 1fr auto} }
+.controls input,.controls select{width:100%; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:11px 14px; outline:none; min-height:46px}
+.controls input:focus,.controls select:focus{border-color:var(--gold)}
+.list{display:grid; gap:8px; padding-bottom:40px}
+.lead{display:block; width:100%; text-align:left; background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:14px 16px; cursor:pointer}
+.lead:hover{border-color:var(--gold)}
+.lead.paid{background:#E4F1E1; border-color:#7FB27A; box-shadow:inset 4px 0 0 #3E8A44}
+.lead.paid b{color:#1F4D24}.lead.paid time,.lead.paid .sub{color:#3D5E3F}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .lead.paid{background:#1B2B1C; border-color:#3E6B40} :root:not([data-theme="light"]) .lead.paid b{color:#BFE3B9} :root:not([data-theme="light"]) .lead.paid time,:root:not([data-theme="light"]) .lead.paid .sub{color:#9CC596} }
+.stat.money{grid-column:1/-1; display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:#E4F1E1; border-color:#7FB27A}.stat.money small{margin:0 0 0 auto}.stat.money b{color:#1F4D24}.stat.money span{color:#3D5E3F}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .stat.money{background:#1B2B1C; border-color:#3E6B40} :root:not([data-theme="light"]) .stat.money b{color:#BFE3B9} :root:not([data-theme="light"]) .stat.money span{color:#9CC596} }
+.chip.fu{background:var(--sand); color:var(--ink); border-color:var(--rule)}
+button.stat{font:inherit; color:inherit; text-align:left; cursor:pointer; width:100%}
+button.stat:hover{border-color:var(--gold)}
+button.stat small{display:block; margin-top:6px; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold)}
+.furow{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:6px 0 4px}
+.pkgform{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:6px 0 10px}
+.pkgform label[hidden]{display:none}
+.pkgform label{display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted)}
+.pkgform select{font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:9px 10px}
+.pkgsum{margin:0 0 8px}.pkgsum b{font-size:20px}.pkgsum small{color:var(--muted)}
+.vialbl{margin:10px 0 6px; font-size:13.5px; color:var(--muted)}
+.via{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+.via label{cursor:pointer}
+.via input{position:absolute; opacity:0; pointer-events:none}
+.via span{display:inline-block; padding:8px 14px; border:1px solid var(--rule); border-radius:999px; font-size:14px; background:var(--surface); color:var(--ink)}
+.via input:checked + span{background:var(--gold); border-color:var(--gold); color:#2A2018}
+.via input:checked + span:before{content:"\2713  "}
+.via input:focus-visible + span{outline:2px solid var(--gold); outline-offset:2px}
+.furow .done{color:var(--muted); font-size:14px}
+.who .det{display:block; color:var(--ink); font-size:13px; margin-top:2px}
+.chip.paidc{background:#3E8A44; color:#fff; border-color:#3E8A44}
+.who{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.who button{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.who button.paid{border-color:#7FB27A;box-shadow:inset 4px 0 0 #3E8A44}
+.who small{color:var(--muted)}
+.lead .top{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.lead b{font-family:var(--serif); font-size:21px; font-weight:600}
+.lead time{font-size:13px; color:var(--muted); white-space:nowrap}
+.lead .sub{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; font-size:13px; color:var(--muted)}
+.chip{display:inline-block; background:var(--sand); border-radius:20px; padding:2px 10px; font-size:12px; color:var(--ink)}
+.chip.gold{background:var(--gold); color:#000}
+.chip.new{background:var(--ok); color:#fff}
+.empty{text-align:center; color:var(--muted); padding:50px 0}
+
+/* detail */
+.sheet{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:20; display:none}
+.sheet.on{display:block}
+.panel{position:absolute; right:0; top:0; bottom:0; width:100%; max-width:560px; background:var(--bg); overflow:auto; padding:0 0 40px}
+.panel .head{position:sticky; top:0; background:var(--night); color:var(--night-ink); padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
+.panel .head h2{font-size:30px; font-weight:500; line-height:1.05}
+.panel .head p{margin:4px 0 0; color:#A79C88; font-size:14px}
+.panel .x{background:none; border:0; color:var(--night-ink); font-size:28px; line-height:1; cursor:pointer; padding:0 4px}
+.panel section{padding:20px 20px 0}
+.panel h3{font-size:22px; margin-bottom:10px}
+.kv{display:grid; grid-template-columns:120px 1fr; gap:6px 12px; font-size:15px}
+.kv span{color:var(--muted)}
+.kv a{color:var(--ink)}
+.acts{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+.meter{margin-bottom:12px}
+.meter .row{display:flex; justify-content:space-between; font-size:15px; margin-bottom:4px}
+.meter .row b{font-family:var(--serif); font-size:18px}
+.track{height:8px; background:var(--sand); border-radius:5px; overflow:hidden}
+.track i{display:block; height:100%; background:var(--gold); border-radius:5px}
+.track.low i{background:var(--rust)}
+.ans{border-top:1px solid var(--rule); padding:12px 0}
+.ans:last-child{border-bottom:1px solid var(--rule)}
+.ans .q{font-size:14px; color:var(--muted); margin:0 0 3px}
+.ans .q em{font-style:normal; color:var(--gold); font-weight:500}
+.ans .a{font-family:var(--serif); font-size:19px; margin:0}
+.ans .a small{font-family:var(--sans); font-size:14px; color:var(--muted)}
+.todo{list-style:none; padding:0; margin:0}
+.todo li{padding:8px 0; border-top:1px solid var(--rule); font-size:15px}
+.toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:30}
+.toast.on{opacity:1}
+.links{margin:18px 0 26px}.links h3{margin:0 0 4px}.lnote{color:var(--muted);font-size:14px;margin:0 0 8px}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.lt{min-width:0}.lt b{display:block}.lt span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.lt code{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;word-break:break-all}
+.lb{display:flex;gap:6px;flex:none}
+.tabs{display:flex;gap:6px;margin:18px 0 4px}.tab{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:20px;padding:8px 18px;font:inherit;cursor:pointer}.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fh{font-family:var(--serif);font-style:italic;font-weight:400;font-size:26px;margin:26px 0 10px}
+#tab-funnel .xf{--xf-ink:var(--ink);--xf-panel:var(--surface);--xf-line:var(--rule);--xf-muted:var(--muted);--xf-accent:var(--gold);--xf-bg:var(--bg)}
+#tab-funnel .xf .xf-r.worst{background:var(--sand)}
+.chip.warn{background:#F6E3D6;color:#8A4A2B;border-color:#E9C6AF}
+.reach{margin:10px 0 0;font-size:14px;color:var(--muted)}.reach b{color:var(--ink);font-weight:500}
+.journey{display:grid;gap:6px;margin:6px 0 0;font-size:14px}.journey span{color:var(--muted)}.journey span.done{color:var(--ink)}.journey small{color:var(--muted);margin-left:4px}
+.fsub{margin:-4px 0 8px;font-size:13.5px;color:var(--muted)}
+.fmsg{background:var(--sand,#F3EDE3);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin:6px 0 10px;white-space:pre-wrap}
+.controls input[type=date]{min-width:0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/assets/xplr/xplr-funnel.js?v=20261210"></script>
+<script src="/assets/kayla/offer.js?v=20261223"></script>
+<script src="/assets/kayla/guides.js?v=20261223"></script>
+<script>
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SESSION = "ica-admin-session";
+let session = null, data = { coach:null, leads:[], free:[], clients:[], all:[] }, view = { q:"", assessment:"", pattern:"", tab:"leads", range:"all", since:"", status:"" };
+/* Click-through tracking (mark function) started with the Nov 27 update. Older leads have no click record. */
+const TRACK_FROM = "2026-11-27T13:00:00Z";
+const SOIL_KEY = { "The path":"path", "Rocky ground":"rocky", "Thorns":"thorns", "Good soil":"good" };
+/* First message to every lead (Christmas follow-up, Dec 23). Same text for quiz leads, applications and anyone who reached checkout. {name} is replaced. */
+const FIRST = "Hey {name}! Are you planning to eat biblically for the upcoming holidays?";
+/* Step 2, once she replies: keep the conversation going and ask permission before offering anything. */
+const SECOND = {
+  rocky: "That makes so much sense, and it\u2019s not a willpower thing. It\u2019s almost always a plan thing. Can I send you what I\u2019d start with if I were in your shoes?",
+  thorns: "I hear you, and you\u2019re definitely not the only one. The good news is it doesn\u2019t have to cost more or take longer. Can I send you what I\u2019d start with if I were in your shoes?",
+  path: "I love that. Honestly, that curiosity is the best place to start from. Can I send you what I\u2019d start with if I were in your shoes?",
+  good: "That\u2019s such a good thing to want. Usually it just takes the right next step, not a whole new plan. Can I send you what I\u2019d start with if I were in your shoes?",
+  fit: "That makes total sense. Want me to send you the link to save your family\u2019s seat, or would it help to talk it through first?",
+  notfit: "Totally understand. In the meantime, can I send you something small you can start with this week?"
+};
+/* Step 3, when she says yes: the offer. Quiz leads get the starter products first, the 40 days second. */
+const THIRD = {
+  quiz: "Here it is \ud83e\udd0d My Masterclass Bundle is where I\u2019d start. It\u2019s my Biblical Eating Mastermind plus my Eat Like the Bible ebook, so you know exactly what to eat and why: https://buy.stripe.com/7sY7sK59TfhP2py5oO9AA04 If you\u2019d rather start smaller, the ebook on its own is $27: https://kayla-bundy.vercel.app/eat-like-the-bible Want me to check in with you once you\u2019ve had a look?",
+  fit: "Here you go \ud83e\udd0d quiz.kaylabundy.com/family-table#join I can\u2019t wait to have your family at the table on January 1. Any questions at all, just message me here.",
+  notfit: "Here it is \ud83e\udd0d My Eat Like the Bible ebook is the easiest place to start: https://kayla-bundy.vercel.app/eat-like-the-bible And if you want the full framework, the Masterclass Bundle includes it: https://buy.stripe.com/7sY7sK59TfhP2py5oO9AA04 Want me to check in with you next week?"
+};
+const stepKey = l => isApp(l) ? (l.pattern === "fit" ? "fit" : "notfit") : (SECOND[l.pattern] ? l.pattern : (SOIL_KEY[l.pattern_label] || "rocky"));
+const secondText = l => isFree(l) ? "I\u2019d love to help! What\u2019s been the hardest part for you?" : SECOND[stepKey(l)] || SECOND.rocky;
+const thirdText = l => THIRD[isApp(l) ? stepKey(l) : "quiz"];
+/* ---------- Package and cash collected (prices from /assets/kayla/offer.js) ---------- */
+const O = window.OFFER || { steps: [] };
+const TIERS = [O.early, O.sale, ...(O.steps || [])].filter(Boolean);
+const tierById = id => TIERS.find(t => t.id === id);
+const tierAt = iso => { const t = Date.parse(iso || ""); return (O.steps || []).find(s => Date.parse(s.ends) > t) || (O.steps || []).slice(-1)[0]; };   // price step that was live on that date
+/* 48-hour sale switch */
+const saleOn = () => !!(data.sale && Date.parse(data.sale.ends) > Date.now());
+const saleEnds = () => new Date(data.sale.ends).toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " Eastern";
+const saleHTML = () => { const p = O.sale; if (!p) return ""; const on = saleOn();
+  if (!on && Date.now() > Date.parse("2026-12-31T23:59:59-05:00")) return "";
+  if (view.saleAsk) return `<div class="salebar ask"><p><b>${on ? "End the sale now?" : `Start the $${p.price} sale now?`}</b><small>${on ? "The price goes back to normal straight away." : `The price changes on the site for everyone. It runs 48 hours from this tap, then turns itself off.`}</small></p><div><button class="btn ghost sm" id="saleno">Not yet</button><button class="btn sm" id="saleyes">${on ? "Yes, end it" : "Yes, start it"}</button></div></div>`;
+  return `<div class="salebar${on ? " live" : ""}"><p><b>${on ? `The $${p.price} sale is on` : "48-hour sale is off"}</b><small>${on ? `Ends ${esc(saleEnds())}` : `$${p.price}, or ${p.planCount} payments of $${p.planPay}`}</small></p><div><button class="btn ${on ? "ghost " : ""}sm" id="saleask">${on ? "End it early" : "Start the sale"}</button></div></div>`; };
+const wireSale = () => { const $ = id => document.getElementById(id);
+  if ($("saleask")) $("saleask").onclick = () => { view.saleAsk = true; renderApp(); };
+  if ($("saleno")) $("saleno").onclick = () => { view.saleAsk = false; renderApp(); };
+  if ($("saleyes")) $("saleyes").onclick = async e => { const turnOn = !saleOn(); e.target.disabled = true; e.target.textContent = "Saving";
+    const r = await api({ pin: session.pin, action: "sale", on: turnOn }); view.saleAsk = false;
+    if (r.ok) data.sale = r.sale; renderApp(); toast(r.ok ? (turnOn ? "The sale is on" : "The sale is off") : r.error); }; };
+const isApp = l => l.assessment_id === "apply";
+/* Free value leads (women who signed up for a PDF at /free/...) live in their own tab, so they never mix into the quiz and application numbers. */
+const INVEST = { yes:"Ready to invest", no:"Not ready to invest", u250:"Invest: under $250", 250:"Invest: $250 to $750", 750:"Invest: $750 to $1,000", 1000:"Invest: $1,000 or more" };
+const GUIDES = window.GUIDES || {};
+const isFree = l => l.assessment_id === "free";
+const guideOf = l => GUIDES[l.pattern] || { short: "free guide", question: "Is there anything I can help you with?" };
+/* Clients: onboarding forms from /onboarding, matched to the buyer by phone, email or the same device */
+const isClient = l => l.assessment_id === "onboard";
+const split = r => { r.all = r.leads; r.free = r.all.filter(isFree); r.clients = r.all.filter(isClient); r.leads = r.all.filter(l => !isFree(l) && !isClient(l)); return r; };
+const formOf = l => (data.clients || []).find(c => (phoneKey(c) && phoneKey(c) === phoneKey(l)) || (c.email && c.email === l.email) || (c.meta && c.meta.lead && c.meta.lead === l.id));
+const waiting = () => { const seen = new Set(); return data.all.filter(l => ev(l).paid && !formOf(l)).filter(l => { const k = phoneKey(l) || l.email || l.id; return seen.has(k) ? false : seen.add(k); }); };
+const formText = l => `Hey ${firstName(l) || "love"}! It\u2019s Kayla \ud83e\udd0d I\u2019m so happy your family is joining us. Before we start on January 1, can you fill this out for me? It takes about 3 minutes and the WhatsApp group link is at the end: ${location.origin}/onboarding/`;
+const FOLLOWING = { new:"Just found Kayla", month:"Less than a month", months:"A few months", year:"6 months to a year", over:"More than a year" };
+const followingOf = l => FOLLOWING[(l.picks || {}).following] || "";
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+/* what she bought: saved package, else the step she clicked at checkout, else the step that was live the day she paid (estimated) */
+const pkg = l => {
+  if (!ev(l).paid) return null;
+  const P = l.purchase || {}, C = l.checkout || {};
+  let t = tierById(P.tier) || tierById(C.tier), est = false;
+  if (!t) { t = tierAt(ev(l).paid); est = true; }
+  if (!t) return null;
+  const plan = "plan" in P ? !!P.plan : !!C.plan, pays = plan ? Math.max(1, Math.min(t.planCount || 3, P.payments || 1)) : 1;
+  const total = plan ? (t.planPay || 0) * (t.planCount || 3) : t.price, got = plan ? (t.planPay || 0) * pays : t.price;
+  return { t, plan, pays, total, got, due: total - got, est, label: t.label + (plan ? ` plan (${pays} of ${t.planCount || 3})` : "") };
+};
+/* Christmas email: first name as the subject, one question, nothing after it. Never mentions her quiz answers. */
+const firstName = l => String(l.name||"").trim().split(" ")[0];
+const emailText = l => `Hey ${firstName(l) || "love"}, it's Kayla.\n\nI wanted to say thank you for ${isApp(l) ? "applying for the 40-Day Family Table" : isFree(l) ? "grabbing my " + guideOf(l).short : "taking my quiz"}.\n\n${isFree(l) ? guideOf(l).question : "Do you need any help eating biblically over Christmas?"}`;
+const followText = l => isFree(l) ? `Hey ${firstName(l) || "love"}! It\u2019s Kayla \ud83e\udd0d Thank you for grabbing my ${guideOf(l).short}. ${guideOf(l).question}` : FIRST.replace("{name}", String(l.name||"").trim().split(" ")[0] || "love");
+const ev = l => l.events || {};
+const tracked = l => l.created_at >= TRACK_FROM;
+/* Dec 22: a lead who reached checkout but didn't pay still needs a follow-up, so "followed" wins over "checkout" */
+const stage = l => ev(l).paid ? "paid" : l.followed_at ? "followed" : ev(l).checkout_click ? "checkout" : tracked(l) ? "follow" : "";
+const needsFollow = l => ["follow", "checkout"].includes(stage(l));
+const STAGE = { followed:["Followed up","fu"], paid:["Paid","paidc"], checkout:["Reached checkout","gold"], clicked:["Went to the 40 days",""], follow:["Follow up","warn"] };
+/* Sales page sections in page order, for "Furthest she read". Must match the list in family-table/index.html. */
+const SECTIONS2 = ["Her result", "What\u2019s really going on", "Why she\u2019s a fit", "The video", "Food photos", "Does this sound like your kitchen", "Testimonials", "What\u2019s it costing her", "Why 40 days", "What\u2019s inside", "Bonuses", "Price", "Kayla\u2019s story", "FAQ", "Final close", "Free guide at the bottom"];
+const SECTIONS = ["Her result", "The video", "Food photos", "Does this sound like your kitchen", "Testimonials", "What it\u2019s costing her", "Why 40 days", "What\u2019s inside", "Bonuses", "Price", "Kayla\u2019s story", "FAQ", "Final close", "Free guide at the bottom"];
+const reach = l => l.furthest2 && l.furthest2.i ? [l.furthest2.i, SECTIONS2] : l.furthest && l.furthest.i ? [l.furthest.i, SECTIONS] : null;
+const furthest = l => { const r = reach(l); return r ? r[1][r[0] - 1] || "" : ""; };
+const mmss = s => Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0");
+const watchTime = l => { const w = l.watchtime; if (!w || !w.s) return ""; return "Watched " + mmss(w.s) + (w.len ? " (got to " + mmss(w.to) + " of " + mmss(w.len) + ")" : ""); };
+const watched = l => l.watched && l.watched.p ? (l.watched.p === 100 ? "Watched to the end" : "Watched " + l.watched.p + "%") : "";
+const sms = (n, t) => "sms:" + String(n||"").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(t);
+const dayStr = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0"); };
+function inRange(iso){
+  if (view.range === "all") return true;
+  const d = dayStr(iso), today = dayStr(Date.now()), yest = dayStr(Date.now() - 864e5);
+  if (view.range === "today") return d === today;
+  if (view.range === "yesterday") return d === yest;
+  if (view.range === "7") return new Date(iso).getTime() > Date.now() - 7*864e5;
+  if (view.range === "since") return !view.since || d >= view.since;
+  return true;
+}
+try { session = JSON.parse(sessionStorage.getItem(SESSION) || "null"); } catch(e){}
+const seenKey = () => `ica-admin-seen-${(session && session.coach) || "site"}`;
+const lastSeen = () => { try { return localStorage.getItem(seenKey()) || ""; } catch(e){ return ""; } };
+
+function renderLogin(msg){
+  app.innerHTML = `
+  <div class="login"><form class="card" id="login">
+    <h1>Leads</h1><p>Enter your PIN to see who has taken your assessments.</p>
+    <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
+    <button class="btn" type="submit" id="go">Sign in</button>
+    <p class="err" id="err">${esc(msg||"")}</p>
+  </form></div>`;
+  document.getElementById("login").onsubmit = async e => {
+    e.preventDefault();
+    const pin = document.getElementById("pin").value.trim();
+    const b = document.getElementById("go"); b.disabled = true; b.textContent = "Checking";
+    const r = await api({ pin });
+    if (!r.ok){ b.disabled = false; b.textContent = "Sign in"; document.getElementById("err").textContent = r.error; return; }
+    session = { pin, coach: r.coach.slug }; sessionStorage.setItem(SESSION, JSON.stringify(session));
+    data = split(r); renderApp();
+  };
+}
+
+async function api(body){
+  try {
+    const r = await fetch("/.netlify/functions/leads", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body), keepalive: true });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { ok:false, error: j.error || `Request failed (${r.status})` };
+    return Object.assign({ ok:true }, j);
+  } catch(e){ return { ok:false, error:"Couldn\u2019t reach the server. Check your connection and try again." }; }
+}
+
+/* ---------- Who reached a step (named leads only; anonymous visitors have no names) ---------- */
+const OLD2NEW = [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];   // first 14-section list -> current 16
+const reached = l => l.furthest2 && l.furthest2.i ? l.furthest2.i : l.furthest && l.furthest.i ? OLD2NEW[l.furthest.i - 1] || 0 : 0;
+const SECTION_AT = { you_view:1, real_view:2, fit_view:3, food_view:5, pain_view:6, sales_proof_view:7, cost_view:8, forty_view:9, inside_view:10, bonus_view:11, price_view:12, story_view:13, close_view:15, later_view:16 };
+const QUIZ_STEPS = new Set(["land","start","gate_view","gate_submit"]);
+const WHO = e => {
+  if (QUIZ_STEPS.has(e)) return l => true;
+  if (e === "sales_land") return l => ev(l).results_click || reached(l) > 0;
+  if (SECTION_AT[e]) return l => reached(l) >= SECTION_AT[e] || (e === "price_view" && (ev(l).checkout_click || ev(l).paid));
+  if (e === "checkout_click") return l => ev(l).checkout_click || ev(l).paid;
+  if (e === "purchase") return l => ev(l).paid;
+  if (e === "vsl_play") return l => ev(l).vsl_play;
+  if (/^vsl_(25|50|75|done)$/.test(e)) { const p = e === "vsl_done" ? 100 : +e.slice(4); return l => l.watched && l.watched.p >= p; }
+  if (e === "dm_click") return l => ev(l).dm_click;
+  if (/^apply_(land|start|q\d|form|submit)$/.test(e)) return l => isApp(l);
+  if (e === "apply_fit") return l => isApp(l) && l.pattern === "fit";
+  if (/^free_/.test(e)) return l => e === "free_open" ? !!(l.guides || isFree(l)) : isFree(l);
+  if (e === "apply_notfit") return l => isApp(l) && l.pattern === "notfit";
+  return null;
+};
+/* Tappable stats on the Leads tab. f(lead, lastSeen) picks who is listed; det(lead) adds a line under the name. */
+const STATS = {
+  all:      { title:"Leads in this range", f: l => true },
+  checkout: { title:"Reached checkout", f: l => ev(l).checkout_click || ev(l).paid },
+  follow:   { title:"Need a follow-up", f: needsFollow, note:"Not followed up yet, including anyone who reached checkout and didn\u2019t pay." },
+  followed: { title:"Followed up", f: l => !!l.followed_at, det: l => "Followed up " + fmt(l.followed_at) + (viaText(l) ? " by " + viaText(l) : ""), sort: (a, b) => b.followed_at.localeCompare(a.followed_at) },
+  dm:       { title:"Tapped DM me", f: l => ev(l).dm_click, det: l => "Tapped " + fmt(ev(l).dm_click) },
+  watch:    { title:"Watched the video", f: l => (l.watchtime && l.watchtime.s) || (l.watched && l.watched.p), det: l => watchTime(l) || watched(l), sort: (a, b) => ((b.watchtime || {}).s || 0) - ((a.watchtime || {}).s || 0) },
+  new:      { title:"New since your last visit", f: (l, seen) => l.created_at > seen },
+  cash:     { title:"Cash collected", f: l => !!ev(l).paid, det: l => { const k = pkg(l); return k ? `${k.label} \u00b7 ${money(k.got)} collected${k.due ? ` \u00b7 ${money(k.due)} still to come` : ""}${k.est ? " \u00b7 package estimated from the date, confirm it" : ""}` : ""; }, sort: (a, b) => ((pkg(b) || {}).got || 0) - ((pkg(a) || {}).got || 0), note: "Pay in full counts the full price. Payment plans count the payments made so far; update them on each lead." },
+  apply:    { title:"Applications", f: l => isApp(l), det: l => (l.pattern === "fit" ? "Great fit" : (l.pattern_label || "Not this round").replace("Application: ", "")) + (followingOf(l) ? " \u00b7 Following: " + followingOf(l) : ""), note: "Women who applied for a founding family seat at /apply." }
+};
+function showList(title, list, opts){
+  opts = opts || {};
+  list = list.slice().sort(opts.sort || ((a, b) => (ev(b).paid ? 1 : 0) - (ev(a).paid ? 1 : 0) || b.created_at.localeCompare(a.created_at)));
+  const panel = document.getElementById("panel");
+  panel.innerHTML = `<div class="head"><div><h2>${esc(title)}</h2><p>${list.length} ${list.length === 1 ? "lead" : "leads"}${opts.sub ? " " + esc(opts.sub) : ""}</p></div><button class="x" id="close" aria-label="Close">\u00d7</button></div>
+    <section>${opts.note ? `<p style="color:var(--muted);font-size:13.5px;margin:0">${esc(opts.note)}</p>` : ""}
+    ${list.length ? `<ul class="who">${list.map(l => `<li><button class="${ev(l).paid ? "paid" : ""}" data-id="${l.id}"><span><b>${esc(l.name)}</b><br><small>${esc(l.pattern_label || "")} \u00b7 ${fmt(l.created_at)}</small>${opts.det && opts.det(l) ? `<span class="det">${esc(opts.det(l))}</span>` : ""}</span>${stage(l) ? `<span class="chip ${STAGE[stage(l)][1]}">${STAGE[stage(l)][0]}</span>` : ""}</button></li>`).join("")}</ul>` : `<p class="empty">Nobody here yet.</p>`}</section>`;
+  const sheet = document.getElementById("sheet"); sheet.classList.add("on");
+  document.getElementById("close").onclick = () => sheet.classList.remove("on");
+  panel.querySelectorAll(".who button").forEach(b => b.onclick = () => openLead(b.dataset.id));
+}
+function showWho(e, label){
+  const f = WHO(e); if (!f) return;
+  const isVideo = /^vsl_/.test(e);
+  showList(label, (/^free_/.test(e) ? data.free : data.leads).filter(l => inRange(l.created_at) && f(l)), {
+    sub: QUIZ_STEPS.has(e) ? "(everyone who left their details passed this step)" : "",
+    note: "Only women who left their details have names. The count in the funnel also includes visitors who never did, so it can be higher.",
+    det: isVideo ? (l => watchTime(l) || watched(l)) : null,
+    sort: isVideo ? STATS.watch.sort : null
+  });
+}
+
+/* ---------- Funnel tab (XPLR funnel tracking base layer) ---------- */
+function mountFunnel(){
+  const el = document.getElementById("tab-funnel"); if (!el || !window.XPLRFunnel) return;
+  el.innerHTML = `<h2 class="fh">The quiz</h2><div id="f-quiz"></div><h2 class="fh">The 40-Day Family Table sales page</h2><div id="f-sales"></div><h2 class="fh">The application (/apply)</h2><div id="f-apply"></div><h2 class="fh">Free guides (/free)</h2><div id="f-free"></div>`;
+  const SOIL = { path:"The path", rocky:"Rocky ground", thorns:"Thorns", good:"Good soil" };
+  const soilName = v => SOIL[v] || (v === "none" ? "Came straight to the page" : v);
+  XPLRFunnel.mount(document.getElementById("f-quiz"), {
+    name: "quiz", pin: () => session.pin, who: WHO, onPick: showWho, within: ["land","start"],
+    steps: [
+      { e:"land", label:"Opened the quiz", group:"Arrive" },
+      { e:"start", label:"Pressed Start" },
+      { q:1, label:"Answered Q1", group:"Questions" }, { q:2, label:"Answered Q2" }, { q:3, label:"Answered Q3" },
+      { q:4, label:"Answered Q4" }, { q:5, label:"Answered Q5" }, { q:6, label:"Answered Q6" }, { q:7, label:"Answered Q7" },
+      { q:8, label:"Answered Q8 (how much she\u2019d invest)" },
+      { e:"gate_view", label:"Saw the sign-up form", group:"Details" },
+      { e:"gate_submit", label:"Left their details" },
+      { e:"sales_land", label:"Landed on her personal 40-day page", group:"Result" }
+    ],
+    tiles: [ { label:"Quiz visits", step:"land" }, { label:"Started", step:"start", of:"land" },
+             { label:"Finished the questions", step:"gate_view", of:"start" }, { label:"Leads", step:"gate_submit", of:"land" } ],
+    breakdowns: [
+      { title:"By source", key:"src", cols:[["Visits","land"],["Started","start"],["Leads","gate_submit"]], rate:["Lead rate","gate_submit","land"] },
+      { title:"By soil", key:"p.soil", label: soilName, cols:[["Landed on her page","sales_land"]] }
+    ]
+  });
+  XPLRFunnel.mount(document.getElementById("f-sales"), {
+    name: "sales", pin: () => session.pin, who: WHO, onPick: showWho, within: ["sales_land"],
+    steps: [
+      { e:"sales_land", label:"Opened the page", group:"Arrive" },
+      { e:"you_view", label:"Saw her result (quiz takers only)" },
+      { e:"real_view", label:"\u201cWhat\u2019s really going on\u201d" },
+      { e:"fit_view", label:"\u201cYou\u2019d be a great fit\u201d" },
+      { e:"food_view", label:"Food photos", group:"Scrolled down the page" },
+      { e:"pain_view", label:"\u201cDoes this sound like your kitchen?\u201d" },
+      { e:"sales_proof_view", label:"Testimonials" },
+      { e:"cost_view", label:"What it\u2019s costing her" },
+      { e:"forty_view", label:"Why 40 days" },
+      { e:"inside_view", label:"What\u2019s inside" },
+      { e:"bonus_view", label:"Bonuses" },
+      { e:"price_view", label:"Saw the price", group:"Decide" },
+      { e:"checkout_click", label:"Clicked checkout" },
+      { e:"purchase", label:"Paid", group:"Bought" }
+    ],
+    tiles: [ { label:"Page visits", step:"sales_land" }, { label:"Played the video", step:"vsl_play", of:"sales_land" }, { label:"Finished the video", step:"vsl_done", of:"vsl_play" },
+             { label:"Saw the price", step:"price_view", of:"sales_land" }, { label:"Clicked checkout", step:"checkout_click", of:"sales_land" }, { label:"Paid", step:"purchase", of:"sales_land" } ],
+    /* The video sits beside the scroll, not in it: someone can scroll past without pressing play, so it is counted here and not in the drop-off list above. */
+    engagement: { title:"The video, and everything else on the page", base:"sales_land", items:[
+      ["Saw the starter products (from the quiz)","products_view"], ["Opened a starter product (from the quiz)","products_click"], ["Opened the 40 days (from the quiz)","open_40"],
+      ["Pressed play on the video","vsl_play"], ["Watched 25% of the video","vsl_25"], ["Watched half the video","vsl_50"],
+      ["Watched 75% of the video","vsl_75"], ["Watched the video to the end","vsl_done"],
+      ["Tapped DM me","dm_click"], ["Clicked a payment plan","plan_click"], ["Tapped a \u201cSave my seat\u201d button","join_scroll"],
+      ["Opened a question","faq_open"], ["Read Kayla\u2019s story","story_view"], ["Reached the close","close_view"],
+      ["Reached the free guide at the bottom","later_view"], ["Downloaded the free guide","guide_click"], ["Saw the free guide pop-up","guide_pop_view"], ["Downloaded from the pop-up","guide_pop_click"], ["Used the gift note","gift_click"],
+      ["Paid, then joined the group chat","join_chat"], ["Paid, then downloaded the ebook","ebook_download"], ["Paid, then saved the date","calendar_add"] ] },
+    breakdowns: [
+      { title:"By quiz result", key:"p.soil", label: soilName, cols:[["Visits","sales_land"],["Saw price","price_view"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] },
+      { title:"By source", key:"src", cols:[["Visits","sales_land"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] },
+      { title:"By price step", key:"p.tier", label: v => ({ earlyaccess:"Early access (50% link)", bf:"Black Friday week", early:"Early family pricing", holiday:"Holiday pricing", boxing:"Boxing Day", xmas:"48-hour sale", last:"Final days", closed:"After doors closed" })[v] || v, cols:[["Visits","sales_land"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Buy rate","purchase","sales_land"] }
+    ],
+    tops: [ { title:"Most opened questions", event:"faq_open" } ],
+    note: "Section counts start Nov 29, when this tracking went live. For a clean read, set the date filter to Nov 29 or later. \u201cPaid\u201d counts buyers who reached the welcome page after Stripe; Stripe is still the record of money."
+  });
+  XPLRFunnel.mount(document.getElementById("f-free"), {
+    name: "free", pin: () => session.pin, who: WHO, onPick: showWho, within: ["free_land"],
+    steps: [ { e:"free_land", label:"Opened the sign-up page", group:"Arrive" }, { e:"free_submit", label:"Left their details", group:"Details" }, { e:"free_open", label:"Opened the PDF" } ],
+    tiles: [ { label:"Visits", step:"free_land" }, { label:"Signed up", step:"free_submit", of:"free_land" }, { label:"Opened the PDF", step:"free_open", of:"free_submit" } ],
+    breakdowns: [ { title:"By guide", key:"p.guide", label: v => (GUIDES[v] || {}).title || v, cols:[["Visits","free_land"],["Signed up","free_submit"]], rate:["Sign-up rate","free_submit","free_land"] },
+                  { title:"By source", key:"src", cols:[["Visits","free_land"],["Signed up","free_submit"]], rate:["Sign-up rate","free_submit","free_land"] } ]
+  });
+  XPLRFunnel.mount(document.getElementById("f-apply"), {
+    name: "apply", pin: () => session.pin, who: WHO, onPick: showWho, within: ["apply_land"],
+    steps: [
+      { e:"apply_land", label:"Opened the application", group:"Arrive" },
+      { e:"apply_start", label:"Pressed Start my application" },
+      { e:"apply_q1", label:"Who\u2019s at your table", group:"Questions" },
+      { e:"apply_q2", label:"How weeknight dinners happen" },
+      { e:"apply_q3", label:"Tried to change before" },
+      { e:"apply_q8", label:"How long she\u2019s followed Kayla (added Dec 23)" },
+      { e:"apply_q4", label:"Why start now" },
+      { e:"apply_q5", label:"Can start January 1" },
+      { e:"apply_q6", label:"Weekly check-ins" },
+      { e:"apply_q7", label:"Ready to invest" },
+      { e:"apply_form", label:"Saw the contact form", group:"Details" },
+      { e:"apply_submit", label:"Sent the application" }
+    ],
+    tiles: [ { label:"Opened", step:"apply_land" }, { label:"Started", step:"apply_start", of:"apply_land" },
+             { label:"Applied", step:"apply_submit", of:"apply_land" }, { label:"Great fit", step:"apply_fit", of:"apply_submit" }, { label:"Clicked checkout", step:"checkout_click", of:"apply_submit" } ],
+    engagement: { title:"After applying", base:"apply_submit", items:[
+      ["Great fit","apply_fit"], ["Not this round","apply_notfit"], ["Clicked Save my family\u2019s seat","checkout_click"], ["Clicked the payment plan","plan_click"],
+      ["Tapped DM me","dm_click"], ["Downloaded the free guide (not a fit)","guide_click"], ["Opened a smaller product (not a fit)","products_click"], ["Paid","purchase"] ] },
+    breakdowns: [
+      { title:"How long they\u2019ve followed Kayla", key:"p.following", label: v => FOLLOWING[v] || "Not asked yet", cols:[["Applied","apply_submit"],["Great fit","apply_fit"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Checkout rate","checkout_click","apply_submit"] },
+      { title:"By source", key:"src", cols:[["Opened","apply_land"],["Applied","apply_submit"],["Checkout","checkout_click"],["Paid","purchase"]], rate:["Apply rate","apply_submit","apply_land"] }
+    ],
+    note: "\u201cGreat fit\u201d means she can start January 1 and is ready to invest $250 or more. Everyone else sees the not-this-round page with the free guide."
+  });
+}
+
+const fmt = iso => { const d = new Date(iso); return d.toLocaleDateString(undefined, { month:"short", day:"numeric" }) + " " + d.toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" }); };
+const wa = n => "https://wa.me/" + String(n||"").replace(/\D/g, "");
+const VIA = [["text","Text"],["email","Email"],["whatsapp","WhatsApp"],["instagram","Instagram"],["call","Call"]];
+const viaText = l => (l.followed_via || []).map(v => (VIA.find(x => x[0] === v) || [v, v])[1]).join(", ");
+const mail = (l, t) => "mailto:" + encodeURIComponent(l.email) + "?subject=" + encodeURIComponent(firstName(l) || "Merry Christmas") + "&body=" + encodeURIComponent(t.replace(/\n/g, "\r\n"));
+/* ---------- Text list: everyone with a phone number who hasn't paid, one tap each. Change ROUND when a new text campaign starts and the ticks reset. ---------- */
+const ROUND = "xmas-2026";
+const phoneKey = l => { const d = String(l.whatsapp || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-10) : ""; };
+const textedAt = l => (l.rounds || {})[ROUND] || "";
+const textList = leads => {
+  const paid = new Set(data.leads.filter(l => ev(l).paid && phoneKey(l)).map(phoneKey)), sent = new Set(data.leads.filter(l => textedAt(l) && phoneKey(l)).map(phoneKey)), seenNo = new Set(), out = [];
+  leads.forEach(l => { const k = phoneKey(l); if (!k || paid.has(k) || seenNo.has(k)) return; seenNo.add(k); out.push({ l: data.leads.find(x => phoneKey(x) === k && textedAt(x)) || l, done: sent.has(k) }); });   // same number twice = one row
+  return out;
+};
+const filtered = () => data.leads.filter(l =>
+  inRange(l.created_at) &&
+  (!view.status || (view.status === "apply" ? isApp(l) : view.status === "follow" ? needsFollow(l) : view.status === "checkout" ? (ev(l).checkout_click && !ev(l).paid) : view.status === "clicked" ? ["clicked","checkout","paid"].includes(stage(l)) : stage(l) === view.status)) &&
+  (!view.assessment || l.assessment_id === view.assessment) &&
+  (!view.contact || (view.contact === "phone" ? !!phoneKey(l) : !!l.email)) &&
+  (!view.pattern || l.pattern_label === view.pattern) &&
+  (!view.q || [l.name,l.whatsapp,l.email,l.instagram,l.pattern_label,l.source].join(" ").toLowerCase().includes(view.q.toLowerCase())));
+
+/* ---- Links tab: every link Kayla and Noah use, in one place. Funnel links use whatever address the admin is open on. ---- */
+const LINKS = () => { const o = location.origin;
+  return [
+    ["Share these", "Swap instagram for where you're posting it (story, bio, email, whatsapp) so the Funnel tab shows which one works.", [
+      ["Soil quiz", "The main lead magnet. Quiz, then her personal sales page.", o + "/?utm_source=instagram"],
+      ["Application (20 families)", "For warm leads ready to commit. Accepted goes straight to checkout.", o + "/apply/?utm_source=instagram"],
+      ["Sales page", "The 40-Day Family Table page on its own.", o + "/family-table/?utm_source=instagram"],
+      ["Sales page, at the price", "Jumps straight to the price card. Good for follow-up texts.", o + "/family-table/#join"],
+      ["Early access", "Private link, unlocks the early access price while it's live.", o + "/family-table/?access=early"]
+    ]],
+    ["Checkout (Stripe)", "The pages add the right discount code for you. Use these only for sending a link by hand.", [
+      ["Pay in full", "Add the code for the current price at checkout (HOLIDAY until Dec 25).", "https://buy.stripe.com/00w7sK0TD9Xv5BK04u9AA06"],
+      ["Holiday plan, 3 x $187", "Until Dec 25.", "https://buy.stripe.com/aFa28qdGp9Xv5BK7wW9AA09"],
+      ["Final days plan, 3 x $233", "Dec 26 to 31.", "https://buy.stripe.com/eVqbJ07i17Pn3tCcRg9AA0b"]
+    ]],
+    ["After she buys", "", [
+      ["Welcome page", "Where buyers land after paying.", o + "/family-table/welcome/"],
+      ["Onboarding form", "For buyers only. The WhatsApp group link is at the end.", o + "/onboarding/"],
+      ["Buyers' WhatsApp group", "Only for people who've paid.", "https://chat.whatsapp.com/GodbTt79D5U91y0m9f72TT"],
+      ["Ebook download (bonus)", "For early access and Black Friday buyers.", "https://kayla-bundy.vercel.app/thank-you/ebook-94ba57"]
+    ]],
+    ["Smaller products", "What the not-a-fit pages offer.", [
+      ["Eat Like the Bible ebook, $27", "", "https://kayla-bundy.vercel.app/eat-like-the-bible"],
+      ["Biblical Eating Academy, 7 days free", "", "https://www.skool.com/understanding-the-bible-8591/about"],
+      ["Masterclass Bundle, $147", "", "https://buy.stripe.com/7sY7sK59TfhP2py5oO9AA04"],
+      ["Free Biblical Eating Foundation Guide", "Short link for texts and DMs.", o + "/guide"]
+    ]],
+    ["Kayla", "", [
+      ["Instagram DMs", "", "https://ig.me/m/kaylabundyofficial"],
+      ["Sales video (YouTube)", "", "https://youtu.be/BYPWDRWhU-U"],
+      ["Terms and privacy", "", o + "/terms/"],
+      ["This admin", "Bookmark it on your phone.", o + "/admin/"],
+      ["Backup address", "If the quiz.kaylabundy.com address ever stops loading, send this instead.", "https://the-soil-of-your-plate.netlify.app/family-table/"]
+    ]]
+  ]; };
+/* Free value tab: one card per guide (count and sign-up link), then everyone who signed up */
+const guideLink = k => location.origin + "/free/" + k + "?utm_source=manychat";
+const copyRow = (t, d, u) => `<div class="lrow"><div class="lt"><b>${esc(t)}</b>${d ? `<span>${esc(d)}</span>` : ""}<code>${esc(u.replace(/^https?:\/\//, ""))}</code></div>
+      <div class="lb"><button class="btn sm" data-copy="${esc(u)}">Copy</button><a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener">Open</a></div></div>`;
+function freeHTML(seen){
+  const pick = view.guide && data.free.some(l => l.pattern === view.guide) ? view.guide : "", list = data.free.filter(l => !pick || l.pattern === pick);
+  const keys = [...new Set([...Object.keys(GUIDES), ...data.free.map(l => l.pattern)])];
+  return `<section class="links"><h3>Sign-up links</h3><p class="lnote">Put this link in the ManyChat message that goes out when someone DMs the keyword.</p>
+    ${Object.entries(GUIDES).map(([k, g]) => { const n = data.free.filter(l => l.pattern === k).length; return copyRow(g.title, `Keyword: ${g.keyword} \u00b7 ${n} ${n === 1 ? "person" : "people"} so far`, guideLink(k)); }).join("")}</section>
+    <h3 class="fh2">Free value leads</h3>
+    ${keys.length > 1 ? `<div class="controls"><select id="fg"><option value="">All guides</option>${keys.map(k => `<option value="${esc(k)}" ${pick === k ? "selected" : ""}>${esc((GUIDES[k] || {}).title || k)}</option>`).join("")}</select></div>` : ""}
+    <div class="list">${list.length ? list.map(l => `<div class="trow"><button class="tname" data-id="${l.id}"><b>${esc(l.name)}</b><small>${esc(l.whatsapp || l.email || "")}</small><small>${esc(l.pattern_label || "Free guide")} \u00b7 ${fmt(l.created_at)}${l.source ? " \u00b7 From: " + esc(l.source) : ""}</small></button>
+      ${stage(l) === "paid" ? `<span class="chip paidc">Paid</span>` : l.followed_at ? `<span class="chip fu">\u2713 Followed up</span>` : l.created_at > seen ? `<span class="chip new">New</span>` : ""}
+      ${l.whatsapp && !l.followed_at && stage(l) !== "paid" ? `<a class="btn sm" data-ftext="${l.id}" href="${sms(l.whatsapp, followText(l))}">Text</a>` : ""}</div>`).join("") : `<p class="empty">Nobody yet. Share the link above and they\u2019ll show up here.</p>`}</div>
+    ${list.length ? `<button class="btn ghost" id="freecsv" style="margin-top:14px">Export CSV</button>` : ""}`;
+}
+function wireFree(){
+  const tab = document.getElementById("tab-free"); if (!tab || view.tab !== "free") return;
+  tab.querySelectorAll(".tname").forEach(b => b.onclick = () => openLead(b.dataset.id));
+  const fg = document.getElementById("fg"); if (fg) fg.onchange = () => { view.guide = fg.value; renderApp(); };
+  const fc = document.getElementById("freecsv"); if (fc) fc.onclick = () => exportCsv(data.free.filter(l => !view.guide || l.pattern === view.guide));
+  /* tapping Text opens Messages with the text typed in, and marks her followed up */
+  tab.querySelectorAll("[data-ftext]").forEach(a => a.onclick = async () => { const l = data.free.find(x => x.id === a.dataset.ftext);
+    const r = await api({ pin: session.pin, action: "followed", id: l.id, on: true, via: ["text"] });
+    if (!r.ok) return toast(r.error || "Couldn\u2019t save that");
+    l.followed_at = r.lead.followed_at; l.followed_via = r.lead.followed_via; renderApp(); toast("Marked as followed up"); });
+}
+/* Search at the top of every tab: everyone, by name or phone. Phone matches on digits only, so spaces, dashes and +1 don't matter. */
+function findPeople(q){
+  const t = q.trim().toLowerCase(), isNo = /^[\d\s().+-]+$/.test(t); let d = t.replace(/\D/g, "");
+  if (isNo && d.length === 11 && d[0] === "1") d = d.slice(1);
+  if (isNo ? !d : !t) return [];
+  const plain = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), words = plain(t).split(/\s+/);
+  return data.all.filter(l => isNo ? String(l.whatsapp || "").replace(/\D/g, "").includes(d) : words.every(w => plain(l.name).includes(w)));
+}
+function wireFind(){
+  const f = document.getElementById("find"), box = document.getElementById("found"); if (!f) return;
+  const kind = l => isClient(l) ? "Onboarding form" : isFree(l) ? "Free guide" : isApp(l) ? "Application" : "Quiz";
+  const draw = () => {
+    const q = view.find || "", on = !!q.trim(), r = on ? findPeople(q) : [];
+    ["tab-leads", "tab-free", "tab-clients", "tab-funnel", "tab-links"].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = on || id !== "tab-" + view.tab; });
+    box.hidden = !on; if (!on) { box.innerHTML = ""; return; }
+    box.innerHTML = `<p class="fcount" role="status">${r.length ? `${r.length} ${r.length === 1 ? "match" : "matches"}` : "Nobody matches that. Try just a first name or the last 4 digits."}</p>` + r.slice(0, 50).map(l => `<button class="trow tname" data-found="${l.id}"><span style="flex:1;min-width:0"><b>${esc(l.name || "No name")}</b><small>${esc(l.whatsapp || l.email || "")}</small><small>${kind(l)} \u00b7 ${fmt(l.created_at)}</small></span>${stage(l) && !isClient(l) ? `<span class="chip ${STAGE[stage(l)][1]}">${STAGE[stage(l)][0]}</span>` : ""}</button>`).join("") + (r.length > 50 ? `<p class="fcount">Showing the newest 50. Type more to narrow it down.</p>` : "");
+    box.querySelectorAll("[data-found]").forEach(b => b.onclick = () => { const l = data.all.find(x => x.id === b.dataset.found); if (l) isClient(l) ? openClient(l.id) : openLead(l.id); });
+  };
+  f.oninput = () => { view.find = f.value; draw(); };
+  draw();
+}
+/* Clients tab: who paid but hasn't sent the form, then every form that's in */
+function clientsHTML(seen){
+  const w = waiting(), c = data.clients;
+  return `<section class="links"><h3>Onboarding form</h3><p class="lnote">Buyers see this on the welcome page. The WhatsApp group link is at the end.</p>${copyRow("Onboarding form", "", location.origin + "/onboarding/")}</section>
+    ${w.length ? `<h3 class="fh2">Paid, no form yet (${w.length})</h3><div class="list">${w.map(l => `<div class="trow"><button class="tname" data-lead="${l.id}"><b>${esc(l.name || "No name")}</b><small>${esc(l.whatsapp || l.email || "")}</small></button>
+      ${l.whatsapp ? `<a class="btn sm" href="${sms(l.whatsapp, formText(l))}">Text the form</a>` : l.email ? `<a class="btn sm" href="${esc(mail(l, formText(l)))}">Email the form</a>` : ""}</div>`).join("")}</div>` : ""}
+    <h3 class="fh2">Forms in (${c.length})</h3>
+    <div class="list">${c.length ? c.map(l => `<button class="trow tname" data-client="${l.id}"><span style="flex:1;min-width:0"><b>${esc(l.name)}</b><small>${esc([ans1(l, "location"), ans1(l, "family") && "Family of " + ans1(l, "family")].filter(Boolean).join(" \u00b7 "))}</small><small>Goal: ${esc(ans1(l, "goal"))}</small></span>${l.created_at > seen ? `<span class="chip new">New</span>` : ""}</button>`).join("") : `<p class="empty">No forms yet. They\u2019ll show up here as buyers send them.</p>`}</div>
+    ${c.length ? `<button class="btn ghost" id="clientcsv" style="margin-top:14px">Export CSV</button>` : ""}`;
+}
+const ans1 = (l, k) => ((l.answers || []).find(a => a.key === k) || {}).answer || "";
+function wireClients(){
+  const tab = document.getElementById("tab-clients"); if (!tab || view.tab !== "clients") return;
+  tab.querySelectorAll("[data-lead]").forEach(b => b.onclick = () => openLead(b.dataset.lead));
+  tab.querySelectorAll("[data-client]").forEach(b => b.onclick = () => openClient(b.dataset.client));
+  const x = document.getElementById("clientcsv"); if (x) x.onclick = () => {
+    const qs = [...new Map(data.clients.flatMap(l => l.answers || []).map(a => [a.key, a.question])).entries()], cell = v => `"${String(v ?? "").replace(/^[=@]/, "'$&").replace(/"/g, '""')}"`;
+    const rows = [["Date", "Name", "Phone", "Email", ...qs.map(q => q[1])], ...data.clients.map(l => [l.created_at, l.name, l.whatsapp, l.email, ...qs.map(q => ans1(l, q[0]))])];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "kayla-clients-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+}
+function openClient(id){
+  const l = data.clients.find(x => x.id === id); if (!l) return;
+  const panel = document.getElementById("panel"), sheet = document.getElementById("sheet");
+  panel.innerHTML = `<div class="head"><div><h2>${esc(l.name)}</h2><p>Onboarding form \u00b7 ${fmt(l.created_at)}</p></div><button class="x" id="close" aria-label="Close">\u00d7</button></div>
+    <section><div class="kv">${l.whatsapp ? `<span>Phone</span><a href="tel:${esc(String(l.whatsapp).replace(/[^\d+]/g, ""))}">${esc(l.whatsapp)}</a>` : ""}${l.email ? `<span>Email</span><a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ""}</div>
+      <div class="acts">${l.whatsapp ? `<a class="btn sm" href="${sms(l.whatsapp, "")}">Text</a><a class="btn ghost sm" href="${wa(l.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}<button class="btn sm del" id="delclient">Delete form</button></div></section>
+    <section><h3>Her answers</h3>${(l.answers || []).map(a => `<div class="ans"><p class="q">${esc(a.question)}</p><p class="a" style="white-space:pre-line">${esc(a.answer)}</p></div>`).join("")}</section>`;
+  sheet.classList.add("on"); panel.scrollTop = 0;
+  document.getElementById("close").onclick = () => sheet.classList.remove("on");
+  sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove("on"); };
+  const d = document.getElementById("delclient"); let armed = 0;
+  d.onclick = async () => {
+    if (Date.now() > armed) { armed = Date.now() + 5000; d.textContent = "Tap again to delete for good"; setTimeout(() => { if (d.isConnected && !d.disabled) d.textContent = "Delete form"; }, 5100); return; }
+    d.disabled = true; const r = await api({ pin: session.pin, action: "delete", id: l.id });
+    if (!r.ok && !/already gone/.test(r.error || "")) { d.disabled = false; armed = 0; d.textContent = "Delete form"; return toast(r.error || "Couldn\u2019t delete"); }
+    data = split(Object.assign(data, { leads: data.all.filter(x => x.id !== l.id) })); sheet.classList.remove("on"); renderApp(); toast("Form deleted"); };
+}
+function linksHTML(){
+  return LINKS().concat([["Free guides", "The sign-up link goes in ManyChat. The PDF link is for people already on your list, so they don\u2019t have to sign up again.", Object.entries(GUIDES).flatMap(([k, g]) => [[g.title + ", sign-up page", "Keyword: " + g.keyword, guideLink(k)], [g.title + ", straight to the PDF", "", location.origin + g.pdf]])]]).map(([h, note, rows]) => `<section class="links"><h3>${esc(h)}</h3>${note ? `<p class="lnote">${esc(note)}</p>` : ""}
+    ${rows.map(([t, d, u]) => `<div class="lrow"><div class="lt"><b>${esc(t)}</b>${d ? `<span>${esc(d)}</span>` : ""}<code>${esc(u.replace(/^https?:\/\//, ""))}</code></div>
+      <div class="lb"><button class="btn sm" data-copy="${esc(u)}">Copy</button><a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener">Open</a></div></div>`).join("")}</section>`).join("");
+}
+function renderApp(){
+  const seen = lastSeen();
+  const week = Date.now() - 7*864e5;
+  const newCount = data.leads.filter(l => l.created_at > seen).length;
+  const assessments = [...new Set(data.leads.map(l => l.assessment_title || l.assessment_id))];
+  const patterns = [...new Set(data.leads.map(l => l.pattern_label).filter(Boolean))].sort();
+  app.innerHTML = `
+  <div class="bar"><div class="wrap">
+    <div><h1>${esc(data.coach.name)}</h1><small>${view.tab === "funnel" ? "Where visitors drop off" : view.tab === "links" ? "Every link, ready to copy" : view.tab === "free" ? "People who grabbed a free guide" : view.tab === "clients" ? "Women in the 40 days" : "Leads from your assessments"}</small></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost sm" id="refresh">Refresh</button><button class="btn ghost sm" id="out">Sign out</button></div>
+  </div></div>
+  <div class="wrap">
+    <div class="tabs" role="tablist"><button class="tab ${view.tab === "leads" ? "on" : ""}" data-tab="leads">Leads</button><button class="tab ${view.tab === "free" ? "on" : ""}" data-tab="free">Free value</button><button class="tab ${view.tab === "clients" ? "on" : ""}" data-tab="clients">Clients</button><button class="tab ${view.tab === "funnel" ? "on" : ""}" data-tab="funnel">Funnel</button><button class="tab ${view.tab === "links" ? "on" : ""}" data-tab="links">Links</button></div>
+    <input id="find" class="find" type="search" placeholder="Search a name or phone number" aria-label="Search everyone by name or phone number" autocomplete="off" value="${esc(view.find || "")}">
+    <div class="list" id="found" hidden></div>
+  </div>
+  <div class="wrap" id="tab-funnel" ${view.tab === "funnel" ? "" : "hidden"}></div>
+  <div class="wrap" id="tab-links" ${view.tab === "links" ? "" : "hidden"}>${view.tab === "links" ? linksHTML() : ""}</div>
+  <div class="wrap" id="tab-free" ${view.tab === "free" ? "" : "hidden"}>${view.tab === "free" ? freeHTML(seen) : ""}</div>
+  <div class="wrap" id="tab-clients" ${view.tab === "clients" ? "" : "hidden"}>${view.tab === "clients" ? clientsHTML(seen) : ""}</div>
+  <div class="wrap" id="tab-leads" ${view.tab === "leads" ? "" : "hidden"}>
+    ${(() => { const t = textList(data.leads), left = t.filter(x => !x.done).length;
+      return t.length ? `<button class="textbar${view.texting ? " on" : ""}" id="textmode"><span><b>${view.texting ? "Back to all leads" : "Text follow-ups"}</b><small>${left ? `${left} still to text \u00b7 ${t.length - left} of ${t.length} done` : `All ${t.length} texted`}</small></span><i aria-hidden="true">${view.texting ? "\u00d7" : "\u203a"}</i></button>` : ""; })()}
+    ${view.texting ? "" : saleHTML()}
+    <div class="stats"${view.texting ? " hidden" : ""}>
+      ${(() => { const sold = data.all.filter(l => ev(l).paid && inRange(ev(l).paid)).map(pkg).filter(Boolean); const got = sold.reduce((a, k) => a + k.got, 0), due = sold.reduce((a, k) => a + k.due, 0);
+        return `<button class="stat money" data-k="cash"><b>${money(got)}</b><span>Cash collected \u00b7 ${sold.length} ${sold.length === 1 ? "sale" : "sales"}${due ? ` \u00b7 ${money(due)} still to come on plans` : ""}</span><small>See who \u203a</small></button>`; })()}
+      ${data.leads.some(isApp) ? `<button class="stat" data-k="apply"><b>${data.leads.filter(l => inRange(l.created_at) && isApp(l)).length}</b><span>Applications \u00b7 ${data.leads.filter(l => inRange(l.created_at) && isApp(l) && l.pattern === "fit").length} great fit</span><small>See who \u203a</small></button>` : ""}
+      <button class="stat" data-k="all"><b>${data.leads.filter(l => inRange(l.created_at)).length}</b><span>Leads in this range</span><small>See who \u203a</small></button>
+      <button class="stat" data-k="checkout"><b>${(() => { const t = data.leads.filter(l => inRange(l.created_at) && tracked(l)); const c = t.filter(l => ev(l).checkout_click || ev(l).paid).length; return t.length ? Math.round(c/t.length*100) + "%" : "\u2013"; })()}</b><span>Reached checkout</span><small>See who \u203a</small></button>
+      <button class="stat" data-k="follow"><b>${data.leads.filter(l => inRange(l.created_at) && needsFollow(l)).length}</b><span>Need a follow-up</span><small>See who \u203a</small></button>
+      <button class="stat" data-k="followed"><b>${data.leads.filter(l => inRange(l.created_at) && l.followed_at).length}</b><span>Followed up</span><small>See who \u203a</small></button>
+      <button class="stat" data-k="dm"><b>${data.leads.filter(l => inRange(l.created_at) && ev(l).dm_click).length}</b><span>Tapped DM me</span><small>See who \u203a</small></button>
+      ${(() => { const w = data.leads.filter(l => inRange(l.created_at) && l.watchtime && l.watchtime.s); return w.length ? `<button class="stat" data-k="watch"><b>${mmss(w.reduce((a, l) => a + l.watchtime.s, 0) / w.length)}</b><span>Average video watch (${w.length} ${w.length === 1 ? "lead" : "leads"})</span><small>See who \u203a</small></button>` : ""; })()}
+      <button class="stat" data-k="new"><b>${newCount}</b><span>New since your last visit</span><small>See who \u203a</small></button>
+    </div>
+    <div class="controls"${view.texting ? " hidden" : ""}>
+      <select id="fr">${[["all","All time"],["today","Today"],["yesterday","Yesterday"],["7","Last 7 days"],["since","From a date"]].map(([v,t]) => `<option value="${v}" ${view.range===v?"selected":""}>${t}</option>`).join("")}</select>
+      <input type="date" id="fs" value="${esc(view.since)}" ${view.range === "since" ? "" : "hidden"}>
+      <select id="fst"><option value="">Everyone</option>${[["follow","Needs a follow-up"],["followed","Followed up"],["checkout","Reached checkout"],["paid","Paid"],["apply","Applications"]].map(([v,t]) => `<option value="${v}" ${view.status===v?"selected":""}>${t}</option>`).join("")}</select>
+      <select id="fc"><option value="">Phone or email</option>${[["phone","Has a phone number"],["email","Has an email"]].map(([v,t]) => `<option value="${v}" ${view.contact===v?"selected":""}>${t}</option>`).join("")}</select>
+      <input id="q" placeholder="Search name, email, handle, source" value="${esc(view.q)}">
+      <select id="fa"><option value="">All assessments</option>${assessments.map(a => { const id = (data.leads.find(l => (l.assessment_title||l.assessment_id)===a)||{}).assessment_id; return `<option value="${esc(id)}" ${view.assessment===id?"selected":""}>${esc(a)}</option>`; }).join("")}</select>
+      <select id="fp"><option value="">All patterns</option>${patterns.map(p => `<option ${view.pattern===p?"selected":""}>${esc(p)}</option>`).join("")}</select>
+      <button class="btn ghost" id="csv">Export CSV</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>`;
+  renderList(seen);
+  app.querySelectorAll(".tab").forEach(b => b.onclick = () => { view.tab = b.dataset.tab; view.find = ""; renderApp(); });
+  if (view.tab === "funnel") mountFunnel();
+  wireFree(); wireClients(); wireFind();
+  app.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => { const t = b.dataset.copy;
+    const done = () => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt("Copy this link", t)); else prompt("Copy this link", t); });
+  document.getElementById("q").oninput = e => { view.q = e.target.value; renderList(seen); };
+  document.getElementById("fr").onchange = e => { view.range = e.target.value; renderApp(); };
+  document.getElementById("fs").onchange = e => { view.since = e.target.value; renderApp(); };
+  document.getElementById("fst").onchange = e => { view.status = e.target.value; renderApp(); };
+  document.querySelectorAll("button.stat[data-k]").forEach(b => b.onclick = () => { const key = b.dataset.k, k = STATS[key]; if (k) showList(k.title, (key === "cash" ? data.all : data.leads).filter(l => (key === "cash" ? ev(l).paid && inRange(ev(l).paid) : inRange(l.created_at)) && k.f(l, seen)), k); });
+  document.getElementById("fc").onchange = e => { view.contact = e.target.value; renderApp(); };
+  wireSale();
+  const tm = document.getElementById("textmode"); if (tm) tm.onclick = () => { view.texting = !view.texting; renderApp(); window.scrollTo(0, 0); };
+  document.getElementById("fa").onchange = e => { view.assessment = e.target.value; renderList(seen); };
+  document.getElementById("fp").onchange = e => { view.pattern = e.target.value; renderList(seen); };
+  document.getElementById("csv").onclick = exportCsv;
+  document.getElementById("out").onclick = () => { sessionStorage.removeItem(SESSION); session = null; renderLogin(); };
+  document.getElementById("refresh").onclick = async () => { const r = await api(session); if (r.ok){ data = split(r); renderApp(); toast("Updated"); } else toast(r.error); };
+  // mark everything as seen once the list has rendered
+  if (data.all.length) try { localStorage.setItem(seenKey(), data.all[0].created_at); } catch(e){}
+}
+
+function renderTexts(el){
+  const all = textList(data.leads), todo = all.filter(x => !x.done), done = all.filter(x => x.done);
+  if (!all.length){ el.innerHTML = `<p class="empty">Nobody has left a phone number yet.</p>`; return; }
+  const row = ({ l, done }) => `<div class="trow${done ? " done" : ""}"><button class="tname" data-id="${l.id}"><b>${esc(l.name || "No name")}</b><small>${esc(l.whatsapp)} \u00b7 ${esc(isApp(l) ? "Application" : l.pattern_label || "Quiz")}</small></button>
+    ${done ? `<span class="chip fu">\u2713 Texted</span><button class="btn ghost sm" data-untext="${l.id}">Undo</button>`
+      : `<a class="btn ghost sm" data-text="${l.id}" data-via="whatsapp" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" data-text="${l.id}" data-via="text" href="${sms(l.whatsapp, followText(l))}">Text</a>`}</div>`;
+  el.innerHTML = `<p class="fmsg">${esc(FIRST.replace("{name}", "[her name]"))}</p>
+    ${todo.length ? todo.map(row).join("") : `<p class="empty">Everyone here has been texted.</p>`}
+    ${done.length ? `<h3 class="tdone">Texted (${done.length})</h3>${done.map(row).join("")}` : ""}`;
+  el.querySelectorAll(".tname").forEach(b => b.onclick = () => openLead(b.dataset.id));
+  /* tapping Text opens Messages with the text typed in, and ticks her off */
+  const save = async (id, on, via) => {
+    const l = data.leads.find(x => x.id === id); if (!l) return;
+    const before = JSON.stringify({ r: l.rounds, f: l.followed_at, v: l.followed_via });
+    const send = api({ pin: session.pin, action: "followed", id, on, round: ROUND, via: via ? [via] : undefined });
+    const r = await send;
+    if (!r.ok) { const b = JSON.parse(before); l.rounds = b.r; l.followed_at = b.f; l.followed_via = b.v; renderApp(); return toast(r.error || "Couldn\u2019t save that tick"); }
+    ["rounds", "followed_at", "followed_via"].forEach(k => { if (r.lead && r.lead[k]) l[k] = r.lead[k]; else delete l[k]; });
+    renderApp(); toast(on ? "Ticked off" : "Back on the list");
+  };
+  el.querySelectorAll("[data-text]").forEach(a => a.onclick = () => { a.closest(".trow").classList.add("going"); save(a.dataset.text, true, a.dataset.via); });
+  el.querySelectorAll("[data-untext]").forEach(b => b.onclick = () => { b.disabled = true; save(b.dataset.untext, false); });
+}
+
+function renderList(seen){
+  if (view.texting) return renderTexts(document.getElementById("list"));
+  const rows = filtered();
+  const el = document.getElementById("list");
+  if (!rows.length){ el.innerHTML = `<p class="empty">${data.leads.length ? "No leads match that filter." : "No leads yet. Share the assessment link and they\u2019ll show up here."}</p>`; return; }
+  el.innerHTML = rows.map(l => `
+    <button class="lead${ev(l).paid ? " paid" : ""}" data-id="${l.id}">
+      <div class="top"><b>${esc(l.name)}</b><time>${fmt(l.created_at)}</time></div>
+      <div class="sub">
+        ${l.created_at > seen ? `<span class="chip new">New</span>` : ""}
+        <span class="chip gold">${esc(l.pattern_label||l.pattern)}</span>
+        ${l.meta && l.meta.invest ? `<span class="chip ${["no","u250"].includes(l.meta.invest) ? "" : "paidc"}">${esc(INVEST[l.meta.invest] || l.meta.invest)}</span>` : ""}
+        ${stage(l) ? `<span class="chip ${STAGE[stage(l)][1]}">${STAGE[stage(l)][0]}</span>` : ""}
+        ${pkg(l) ? `<span class="chip paidc">${esc(pkg(l).label)} \u00b7 ${money(pkg(l).got)}</span>` : ""}
+        <span class="chip">${esc(l.assessment_title||l.assessment_id)}</span>
+        ${typeof l.overall === "number" ? `<span>Overall ${l.overall}</span>` : ""}
+        ${l.lowest ? `<span>Lowest: ${esc(l.lowest)}</span>` : ""}
+        ${l.lead_extra && l.lead_extra.ready ? `<span class="chip${/all in/i.test(l.lead_extra.ready) ? " gold" : ""}">${esc(l.lead_extra.ready)}</span>` : ""}
+        ${l.source ? `<span>From: ${esc(l.source)}</span>` : ""}
+      </div>
+    </button>`).join("");
+  el.querySelectorAll(".lead").forEach(b => b.onclick = () => openLead(b.dataset.id));
+}
+
+function pkgForm(l){
+  const k = pkg(l), P = l.purchase || {}, C = l.checkout || {};
+  const tid = (k && k.t.id) || C.tier || (tierAt(new Date().toISOString()) || {}).id, plan = k ? k.plan : !!C.plan, pays = k ? k.pays : 1;
+  return `<section id="pkgsec" ${ev(l).paid ? "" : "hidden"}><h3>Package and cash</h3>
+    ${k ? `<p class="pkgsum"><b>${money(k.got)}</b> collected${k.due ? ` \u00b7 ${money(k.due)} still to come` : ""} \u00b7 ${esc(k.label)}${k.est ? `<br><small>Package estimated from the date she paid. Check it and tap Save.</small>` : P.by === "welcome" ? `<br><small>Recorded automatically when she reached the welcome page.</small>` : ""}</p>` : ""}
+    <div class="pkgform">
+      <label>Price she paid<select id="pk-tier">${TIERS.map(t => `<option value="${t.id}" ${t.id === tid ? "selected" : ""}>${esc(t.label)} \u00b7 ${money(t.price)}</option>`).join("")}</select></label>
+      <label>How she paid<select id="pk-plan"><option value="0" ${plan ? "" : "selected"}>Paid in full</option><option value="1" ${plan ? "selected" : ""}>Payment plan</option></select></label>
+      <label id="pk-payswrap" ${plan ? "" : "hidden"}>Payments received<select id="pk-pays">${[1,2,3].map(n => `<option ${n === pays ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+    </div>
+    <div class="acts"><button class="btn sm" id="pk-save">${ev(l).paid ? "Save package" : "Save as paid"}</button></div>
+  </section>`;
+}
+function openLead(id){
+  const l = data.all.find(x => x.id === id); if (!l) return;
+  const scores = Object.entries(l.scores||{});
+  const answers = (l.answers||[]).map(a => {
+    let v = a.answer;
+    if (v && typeof v === "object") v = Object.entries(v).map(([k,n]) => `${k} <small>${n}</small>`).join(" \u00b7 ");
+    else if (typeof v === "number") v = `${v}`;
+    else v = esc(v ?? "");
+    return `<div class="ans"><p class="q"><em>${a.n}</em> ${esc(a.question)}</p><p class="a">${v}</p></div>`;
+  }).join("");
+  document.getElementById("panel").innerHTML = `
+    <div class="head"><div><h2>${esc(l.name)}</h2><p>${esc(l.pattern_label||l.pattern)} \u00b7 ${esc(l.assessment_title||l.assessment_id)} \u00b7 ${fmt(l.created_at)}</p></div><button class="x" id="close" aria-label="Close">\u00d7</button></div>
+    <section>
+      <div class="kv">
+        ${l.email ? `<span>Email</span><a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ""}
+        ${l.whatsapp ? `<span>Phone</span><a href="tel:${esc(String(l.whatsapp).replace(/[^\d+]/g,""))}">${esc(l.whatsapp)}</a>` : ""}
+        ${l.source ? `<span>Source</span><span>${esc(l.source)}${l.meta && l.meta.campaign ? " \u00b7 " + esc(l.meta.campaign) : ""}</span>` : ""}
+        ${l.instagram ? `<span>Instagram</span><a href="https://instagram.com/${esc(l.instagram)}" target="_blank" rel="noopener">@${esc(l.instagram)}</a>` : ""}
+        ${Object.entries(l.lead_extra||{}).map(([k,v]) => `<span>${esc(k === "ready" ? "Readiness" : k.replace(/_/g," "))}</span><span>${esc(v)}</span>`).join("")}
+        ${l.branch ? `<span>Track</span><span>${esc(l.branch)}</span>` : ""}
+        ${typeof l.overall === "number" ? `<span>Overall</span><span>${l.overall}/100</span>` : ""}
+        ${l.meta && l.meta.ref ? `<span>Came from</span><span>${esc(l.meta.ref)}</span>` : ""}
+      </div>
+      <div class="acts">
+        ${l.instagram ? `<a class="btn sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Message on Instagram</a>` : ""}
+        ${l.email ? `<a class="btn ${l.instagram ? "ghost " : ""}sm" href="${esc(mail(l, emailText(l)))}">Email</a>` : ""}
+        <button class="btn ghost sm" id="copylead">Copy summary</button>
+        <button class="btn ${ev(l).paid ? "ghost " : ""}sm" id="paidlead">${ev(l).paid ? "Undo paid" : "Mark as paid"}</button>
+        <button class="btn sm del" id="dellead">Delete lead</button>
+      </div>
+    </section>
+    ${pkgForm(l)}
+    ${ev(l).paid && formOf(l) ? `<section><button class="btn sm" id="seeform">See her onboarding form</button></section>` : ""}
+    ${l.guides ? `<section><h3>Free guides she downloaded</h3><p>${Object.keys(l.guides).map(k => esc((GUIDES[k] || {}).title || k)).join(", ")}</p></section>` : ""}
+    ${l.products ? `<section><h3>Smaller products she opened</h3><p>${Object.keys(l.products).map(k => ({ebook:"Eat Like the Bible ($27)",academy:"The Academy, free week",bundle:"Masterclass Bundle ($147)"})[k] || k).join(", ")}</p></section>` : ""}
+    <section><h3>Where she got to</h3><p class="journey">${tracked(l) ? [["results_click","Went to the 40 days"],["guide_click","Downloaded the free guide"],["vsl_play","Played the video"],["dm_click","Tapped DM me"],["checkout_click","Reached checkout"],["products_click","Opened a smaller product"],["paid","Paid"]].filter(([k]) => k !== "products_click" || ev(l)[k]).map(([k,t]) => `<span class="${ev(l)[k] ? "done" : ""}">${ev(l)[k] ? "\u2713" : "\u2013"} ${t}${ev(l)[k] ? ` <small>${fmt(ev(l)[k])}</small>` : ""}</span>`).join("") : "<span>Before click tracking started (Nov 27).</span>"}</p>
+      ${tracked(l) && !ev(l).paid ? `<p class="reach">Furthest she read: <b>${esc(furthest(l) || "No scroll data yet")}</b>${furthest(l) ? ` <small>(${reach(l)[0]} of ${reach(l)[1].length})</small>` : ""}</p>
+      ${tracked(l) && ev(l).vsl_play ? `<p class="reach">Video: <b>${esc(watchTime(l) || watched(l) || "Started, under 25%")}</b></p>` : ""}` : ""}
+      ${stage(l) !== "paid" ? `<h3 style="margin-top:14px">Follow-up message</h3>
+      <div class="furow">${l.followed_at ? `<span class="chip fu">\u2713 Followed up ${esc(fmt(l.followed_at))}</span><button class="btn ghost sm" id="followlead">Undo</button>` : `<button class="btn sm" id="followlead">Mark as followed up</button>`}</div>
+      <p class="vialbl">How did you reach her?</p>
+      <div class="via">${VIA.map(([k, t]) => `<label><input type="checkbox" data-via="${k}" ${(l.followed_via || []).includes(k) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><h3 style="margin-top:14px">1. Send this first</h3><p class="fsub">${isFree(l) ? "For everyone who grabbed this free guide." : "Christmas follow-up. Same message for everyone."}</p><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
+      <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.whatsapp ? `<a class="btn sm" href="${sms(l.whatsapp, followText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l, emailText(l))}">Email her</a>` : ""}${l.whatsapp ? `<a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Instagram DM</a>` : ""}</div>
+      ${l.email ? `<p class="fsub" style="margin-top:12px">Email her sends this instead:</p><p class="fmsg" id="femail" style="white-space:pre-line">${esc(emailText(l))}</p>` : ""}
+      <h3 style="margin-top:14px">2. When she replies, send this</h3><p class="fmsg" id="fmsg2">${esc(secondText(l))}</p>
+      <div class="acts"><button class="btn sm" id="copyf2">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, secondText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l, secondText(l))}">Email her</a>` : ""}</div>
+      <h3 style="margin-top:14px">3. When she says yes, send this</h3><p class="fmsg" id="fmsg3">${esc(thirdText(l))}</p>
+      <div class="acts"><button class="btn sm" id="copyf3">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, thirdText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l, thirdText(l))}">Email her</a>` : ""}</div>` : ""}
+    </section>
+    ${scores.length ? `<section><h3>Scores</h3>${scores.map(([k,v]) => `<div class="meter"><div class="row"><b>${esc(k)}</b><span>${v}/100</span></div><div class="track ${v<40?"low":""}"><i style="width:${Math.max(v,3)}%"></i></div></div>`).join("")}</section>` : ""}
+    ${(l.actions||[]).length ? `<section><h3>Steps she was given this week</h3><ol class="todo">${l.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ol></section>` : ""}
+    <section><h3>Every answer</h3>${answers}</section>`;
+  const sheet = document.getElementById("sheet"); sheet.classList.add("on");
+  document.getElementById("close").onclick = () => sheet.classList.remove("on");
+  sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove("on"); };
+  const cf = document.getElementById("copyf"); if (cf) cf.onclick = async () => { try { await navigator.clipboard.writeText(followText(l)); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
+  const cf2 = document.getElementById("copyf2"); if (cf2) cf2.onclick = async () => { try { await navigator.clipboard.writeText(secondText(l)); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
+  const cf3 = document.getElementById("copyf3"); if (cf3) cf3.onclick = async () => { try { await navigator.clipboard.writeText(thirdText(l)); toast("Message copied"); } catch(e){ toast("Copy not available here"); } };
+  const sf = document.getElementById("seeform"); if (sf) sf.onclick = () => openClient(formOf(l).id);
+  /* followed up: Kayla marks that she has messaged her */
+  const fb = document.getElementById("followlead");
+  if (fb) fb.onclick = async () => {
+    const on = !l.followed_at; fb.disabled = true;
+    const r = await api({ pin: session.pin, action: "followed", id: l.id, on });
+    if (!r.ok) { fb.disabled = false; return toast(r.error || "Couldn\u2019t update"); }
+    if (on) l.followed_at = (r.lead && r.lead.followed_at) || new Date().toISOString(); else { delete l.followed_at; delete l.followed_via; }
+    renderApp(); openLead(l.id); toast(on ? "Marked as followed up" : "Follow-up removed");
+  };
+  /* ticking how she was reached also marks her followed up */
+  document.querySelectorAll("[data-via]").forEach(cb => cb.onchange = async () => {
+    const via = [...document.querySelectorAll("[data-via]:checked")].map(x => x.dataset.via);
+    document.querySelectorAll("[data-via]").forEach(x => x.disabled = true);
+    const r = await api({ pin: session.pin, action: "followed", id: l.id, on: true, via });
+    if (!r.ok) { document.querySelectorAll("[data-via]").forEach(x => x.disabled = false); cb.checked = !cb.checked; return toast(r.error || "Couldn\u2019t update"); }
+    const first = !l.followed_at;
+    l.followed_at = (r.lead && r.lead.followed_at) || l.followed_at || new Date().toISOString(); l.followed_via = via;
+    renderApp(); openLead(l.id); if (first) toast("Marked as followed up");
+  });
+  /* mark paid by hand: for sales Kayla closes in the DMs, or when she paid on a different phone than the quiz */
+  /* package form */
+  const pkPlan = document.getElementById("pk-plan"); if (pkPlan) pkPlan.onchange = () => { document.getElementById("pk-payswrap").hidden = pkPlan.value !== "1"; };
+  const pkSave = document.getElementById("pk-save");
+  if (pkSave) pkSave.onclick = async () => {
+    pkSave.disabled = true; const first = !ev(l).paid;
+    const purchase = { tier: document.getElementById("pk-tier").value, plan: document.getElementById("pk-plan").value === "1", payments: +document.getElementById("pk-pays").value };
+    const r = await api({ pin: session.pin, action: "paid", id: l.id, on: true, purchase });
+    if (!r.ok) { pkSave.disabled = false; return toast(r.error || "Couldn\u2019t save"); }
+    Object.assign(l, r.lead || {}); renderApp(); openLead(l.id); toast(first ? "Marked as paid" : "Package saved");
+  };
+  document.getElementById("paidlead").onclick = async () => {
+    if (!ev(l).paid) { const sec = document.getElementById("pkgsec"); sec.hidden = false; sec.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const on = false, b = document.getElementById("paidlead"); b.disabled = true;
+    const r = await api({ pin: session.pin, action: "paid", id: l.id, on });
+    if (!r.ok) { b.disabled = false; return toast(r.error || "Couldn\u2019t update"); }
+    Object.assign(l, r.lead || {}); if (!on) { delete l.purchase; } renderApp(); openLead(l.id); toast(on ? "Marked as paid" : "Paid removed");
+  };
+  /* delete: first tap arms it, second tap within 5 seconds deletes */
+  const dl = document.getElementById("dellead"); let armed = 0;
+  dl.onclick = async () => {
+    if (Date.now() > armed) { armed = Date.now() + 5000; dl.textContent = "Tap again to delete for good"; dl.classList.add("armed"); setTimeout(() => { if (Date.now() > armed) { dl.textContent = "Delete lead"; dl.classList.remove("armed"); } }, 5100); return; }
+    dl.disabled = true; dl.textContent = "Deleting\u2026";
+    const r = await api({ pin: session.pin, action: "delete", id: l.id });
+    if (!r.ok && !/already gone/.test(r.error || "")) { dl.disabled = false; dl.textContent = "Delete lead"; dl.classList.remove("armed"); armed = 0; return toast(r.error || "Couldn\u2019t delete"); }
+    data = split(Object.assign(data, { leads: data.all.filter(x => x.id !== l.id) }));
+    sheet.classList.remove("on"); renderApp(); toast("Lead deleted");
+  };
+  document.getElementById("copylead").onclick = async () => {
+    const t = `${l.name}${l.email?" \u00b7 "+l.email:""}${l.whatsapp?" \u00b7 "+l.whatsapp:""}${l.instagram?" \u00b7 @"+l.instagram:""}\n${l.assessment_title||l.assessment_id}: ${l.pattern_label||l.pattern}\n` +
+      scores.map(([k,v]) => `${k} ${v}/100`).join(", ") + `\nLowest: ${l.lowest||""}\n${fmt(l.created_at)}`;
+    try { await navigator.clipboard.writeText(t); toast("Copied"); } catch(e){ toast("Copy not available here"); }
+  };
+}
+
+function exportCsv(only){
+  const rows = Array.isArray(only) ? only : filtered(); if (!rows.length) return toast("Nothing to export");
+  const dims = [...new Set(rows.flatMap(l => Object.keys(l.scores||{})))];
+  const maxQ = Math.max(...rows.map(l => (l.answers||[]).length));
+  const extras = [...new Set(rows.flatMap(l => Object.keys(l.lead_extra||{})))];
+  const head = ["date","assessment","name","phone","email","instagram","source",...extras,"track","profile","went_to_40_days","played_video","video_watched","video_seconds","furthest_read","tapped_dm","followed_up","followed_up_by","reached_checkout","paid","package","payment","payments_received","cash_collected","still_to_come","overall","lowest",...dims, ...Array.from({length:maxQ},(_,i)=>`q${i+1}`)];
+  const cell = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const lines = [head.map(cell).join(",")].concat(rows.map(l => {
+    const ans = (l.answers||[]).map(a => a.answer && typeof a.answer === "object" ? Object.entries(a.answer).map(([k,n])=>`${k}=${n}`).join("; ") : a.answer);
+    return [l.created_at, l.assessment_title||l.assessment_id, l.name, l.whatsapp, l.email, l.instagram, l.source, ...extras.map(k => (l.lead_extra||{})[k] ?? ""), l.branch, l.pattern_label||l.pattern, ev(l).results_click||"", ev(l).vsl_play||"", l.watched ? l.watched.p + "%" : "", l.watchtime ? l.watchtime.s : "", furthest(l), ev(l).dm_click||"", l.followed_at||"", viaText(l), ev(l).checkout_click||"", ev(l).paid||"", (pkg(l)||{t:{}}).t.label||"", pkg(l) ? (pkg(l).plan ? "plan" : "full") : "", pkg(l) ? pkg(l).pays : "", pkg(l) ? pkg(l).got : "", pkg(l) ? pkg(l).due : "", l.overall, l.lowest, ...dims.map(d => (l.scores||{})[d] ?? ""), ...ans].map(cell).join(",");
+  }));
+  const blob = new Blob(["\ufeff" + lines.join("\n")], { type:"text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${data.coach.slug}-leads-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1800); }
+
+(async () => {
+  if (session){ const r = await api(session); if (r.ok){ data = split(r); return renderApp(); } session = null; sessionStorage.removeItem(SESSION); }
+  renderLogin();
+})();
+</script>
+</body>
+</html>

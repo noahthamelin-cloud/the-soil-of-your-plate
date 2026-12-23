@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tell me about your family | The 40-Day Family Table</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAF8F4">
+<meta property="og:title" content="Tell me about your family">
+<meta property="og:description" content="For families in the 40-Day Family Table with Kayla Bundy.">
+<meta property="og:image" content="https://quiz.kaylabundy.com/assets/kayla/og-table.jpg">
+<script src="/assets/xplr/xplr-track.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   ONBOARDING FORM  |  for women who have paid for The 40-Day Family Table
+   Linked from the welcome page and the admin. Answers show in the admin's Clients tab.
+   The WhatsApp group link shows once the form is sent. Change it here if it's reset
+   (and in the admin's Links tab).
+   Copy rules: Kayla's voice, no em dashes.
+   type: text, tel, email, number, area, pick. opt: true = she can skip it.
+   ===================================================================== */
+window.ONBOARD = {
+  groupChat: "https://chat.whatsapp.com/GodbTt79D5U91y0m9f72TT",
+  sections: [
+    ["About you", [
+      { key: "name", q: "Your first and last name", type: "text", ac: "name", err: "Add your name." },
+      { key: "whatsapp", q: "Phone number", hint: "The one you use for WhatsApp.", type: "tel", ac: "tel", err: "Add a phone number I can reach you on." },
+      { key: "email", q: "Email", hint: "The one you used when you paid, if you can.", type: "email", ac: "email", err: "Add your email." },
+      { key: "age", q: "Your age", type: "number", min: 18, max: 110, err: "Add your age." },
+      { key: "location", q: "Where do you live?", hint: "City and state, or city and country.", type: "text", ac: "off", err: "Add where you live." }
+    ]],
+    ["Your family table", [
+      { key: "family", q: "How many people are in your family, including you?", type: "number", min: 1, max: 30, err: "Add a number." },
+      { key: "diet", q: "What does a normal day of eating look like right now?", hint: "Be honest, there's no wrong answer.", type: "area", err: "Tell me a little about how you eat now." },
+      { key: "restrictions", q: "Any allergies, dietary restrictions or foods to avoid?", hint: "For you or anyone at your table. If there aren't any, write none.", type: "area", err: "If there aren't any, write none." }
+    ]],
+    ["Your faith and your goal", [
+      { key: "faith", q: "How would you describe your relationship with Christ right now?", hint: "Share as much or as little as you want.", type: "area", opt: true },
+      { key: "study", q: "Are you in a women's group or Bible study right now?", type: "pick", opts: ["Yes", "No, but I'd like to be", "No"], err: "Pick one." },
+      { key: "goal", q: "What's your personal goal for these 40 days?", hint: "What would you love to be different by the end?", type: "area", err: "Tell me your goal, even if it's a small one." }
+    ]]
+  ]
+};
+</script>
+<style>
+:root{--espresso:#3D2E1E;--cream:#FAF8F4;--gold:#C9A96E;--gold-ink:#8A6B37;--white:#FFFEFB;--muted:#76664F;--rule:#E7DECF;--err:#A4442F;--serif:"Playfair Display",Georgia,serif;--sans:"Jost","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--espresso);font:300 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:600px;margin:0 auto;padding:22px 22px 30px}
+.who{font:italic 400 19px var(--serif);text-align:center;padding:18px 0 0}
+.ph{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 24%;border-radius:20px;margin:0 0 24px}
+h1{font:italic 400 clamp(32px,8vw,44px)/1.12 var(--serif);margin:0 0 12px;text-wrap:balance}
+h2{font:italic 400 27px/1.2 var(--serif);margin:38px 0 16px;padding-top:26px;border-top:1px solid var(--rule)}
+p{margin:0 0 16px}
+a{color:inherit}
+.f{margin:0 0 20px;border:0;padding:0;min-width:0}
+label,legend{display:block;font-size:17px;font-weight:500;line-height:1.35;margin:0 0 4px;padding:0}
+.hint{display:block;font-size:14.5px;color:var(--muted);margin:0 0 7px}
+input,textarea{width:100%;border:1px solid var(--rule);border-radius:14px;background:var(--white);padding:14px 16px;font:400 16.5px/1.45 var(--sans);color:var(--espresso);margin-top:3px}
+input[type=number]{max-width:130px}
+textarea{min-height:108px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.pick{position:relative;display:block;border:1px solid var(--rule);border-radius:14px;background:var(--white);padding:14px 16px;margin:8px 0 0;font-weight:400;font-size:16.5px;cursor:pointer}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick:has(:checked){border-color:var(--gold);background:#FBF5EA;box-shadow:inset 3px 0 0 var(--gold)}
+.pick:has(:focus-visible){outline:2px solid var(--gold);outline-offset:1px}
+.err{display:none;color:var(--err);font-size:14.5px;margin:6px 0 0}
+.bad .err{display:block}.bad input,.bad textarea{border-color:var(--err)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 28px;margin-top:26px;border:0;border-radius:30px;background:var(--gold);color:var(--espresso);font:500 17px var(--sans);text-decoration:none;text-align:center;cursor:pointer}
+.btn:disabled{opacity:.55}.btn:focus-visible{outline:3px solid var(--espresso);outline-offset:3px}
+.small{font-size:13.5px;color:var(--muted);line-height:1.5;margin:14px 0 0}
+footer{text-align:center;font-size:13px;color:var(--muted);padding:10px 0 34px}
+</style>
+</head>
+<body>
+<div class="who">Kayla Bundy</div>
+<main id="app"></main>
+<footer>&copy; Kayla Bundy &middot; <a href="/terms/">Terms and privacy</a></footer>
+<script>
+(() => {
+  const O = window.ONBOARD, app = document.getElementById("app"), $ = id => document.getElementById(id), ALL = O.sections.flatMap(s => s[1]);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch(e){ return {}; } };
+  const T = window.XPLRTrack ? XPLRTrack.init({ site: "kayla" }) : { step(){} };
+  const DRAFT = "ft-onboard-draft", DONE = "ft-onboard-done", photo = `<img class="ph" src="/assets/kayla/about-800.webp" alt="Kayla Bundy in her kitchen">`;
+  const q = new URLSearchParams(location.search);
+  if (read(DONE).name && !q.has("again")) return done(read(DONE).name);
+  T.step("onboard_land");
+  const lead = read("ica-lead-kayla"), old = Object.assign({ name: lead.name, whatsapp: lead.whatsapp, email: lead.email }, read(DRAFT));
+  const field = x => {
+    const v = old[x.key] || "", hint = x.hint || x.opt ? `<span class="hint" id="h-${x.key}">${esc(x.hint || "")}${x.opt ? " You can skip this one." : ""}</span>` : "", err = `<p class="err">${esc(x.err || "")}</p>`, d = hint ? ` aria-describedby="h-${x.key}"` : "";
+    if (x.type === "pick") return `<fieldset class="f" data-f="${x.key}"><legend>${esc(x.q)}</legend>${hint}${x.opts.map(o => `<label class="pick"><input type="radio" name="${x.key}" value="${esc(o)}" ${v === o ? "checked" : ""}>${esc(o)}</label>`).join("")}${err}</fieldset>`;
+    return `<div class="f" data-f="${x.key}"><label for="${x.key}">${esc(x.q)}</label>${hint}${x.type === "area" ? `<textarea id="${x.key}" maxlength="1500"${d}>${esc(v)}</textarea>`
+      : `<input id="${x.key}" type="${x.type}" maxlength="160" autocomplete="${x.ac || "off"}"${x.type === "number" ? ` inputmode="numeric" min="${x.min}" max="${x.max}"` : ""} value="${esc(v)}"${d}>`}${err}</div>`; };
+  app.innerHTML = `${photo}<h1>Tell me about you and your family</h1>
+    <p>I'm so happy you're here. Your answers help me take care of you over the 40 days. It takes about 3 minutes, and the link to our WhatsApp group is waiting at the end.</p>
+    <form id="form" novalidate>${O.sections.map(([h, fs]) => `<h2>${esc(h)}</h2>${fs.map(field).join("")}`).join("")}
+      <button class="btn" id="send" type="submit">Send and join the group</button>
+      <p class="err" id="sendErr" role="alert"></p>
+      <p class="small">Your answers go to Kayla and her team only. Nothing is shared or sold. This is faith and whole food, not medical advice. If you have a health condition, are pregnant or take medication, talk to your doctor before making big changes.</p>
+    </form>`;
+  const val = x => x.type === "pick" ? (document.querySelector(`input[name="${x.key}"]:checked`) || {}).value || "" : $(x.key).value.trim();
+  const isBad = (x, v) => x.opt ? false : x.type === "email" ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) : x.type === "tel" ? v.replace(/\D/g, "").length < 7 : x.type === "number" ? !(+v >= x.min && +v <= x.max) : !v;
+  const box = x => document.querySelector(`[data-f="${x.key}"]`);
+  /* saves as she types, so a call or a closed tab doesn't lose her answers */
+  $("form").addEventListener("input", e => { const d = {}; ALL.forEach(x => d[x.key] = val(x)); try { localStorage.setItem(DRAFT, JSON.stringify(d)); } catch(x){}
+    const b = e.target.closest(".bad"); if (b) { const x = ALL.find(y => y.key === b.dataset.f); if (!isBad(x, val(x))) b.classList.remove("bad"); } });
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    const d = {}; let first = null;
+    ALL.forEach(x => { d[x.key] = val(x); const b = isBad(x, d[x.key]); box(x).classList.toggle("bad", b); if (b && !first) first = x; });
+    if (first) { box(first).scrollIntoView({ block: "center" }); (first.type === "pick" ? box(first).querySelector("input") : $(first.key)).focus({ preventScroll: true }); return; }
+    const b = $("send"); b.disabled = true; b.textContent = "Sending"; $("sendErr").style.display = "none";
+    let lid = ""; try { lid = localStorage.getItem("ica-leadid-kayla") || ""; } catch(x){}
+    try {
+      const r = await fetch("/.netlify/functions/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        coach: "kayla", assessment: "onboard", assessment_title: "Onboarding form", pattern: "onboard", pattern_label: "Onboarding form",
+        lead: { name: d.name, whatsapp: d.whatsapp, email: d.email },
+        answers: ALL.filter(x => !["name","whatsapp","email"].includes(x.key)).map((x, i) => ({ n: i + 1, key: x.key, question: x.q, answer: d[x.key] || "(skipped)" })),
+        meta: { lead: lid, page: location.pathname, funnel: "onboard" } }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong");
+      try { localStorage.setItem(DONE, JSON.stringify({ name: d.name })); localStorage.removeItem(DRAFT); } catch(x){}
+      T.step("onboard_submit", null, true); done(d.name);
+    } catch (x) { b.disabled = false; b.textContent = "Send and join the group"; $("sendErr").textContent = (x.message === "Failed to fetch" || x.message === "Load failed" ? "That didn't go through" : x.message) + ". Your answers are saved here, please try again."; $("sendErr").style.display = "block"; }
+  };
+  function done(name){
+    const n = String(name).trim().split(/\s+/)[0];
+    app.innerHTML = `${photo}<h1 id="ok" tabindex="-1">Thank you, ${esc(n.charAt(0).toUpperCase() + n.slice(1))}</h1>
+      <p>I've got your answers. Last thing: join our private WhatsApp group. It's where our weekly check-ins happen and where you'll meet the other families.</p>
+      <a class="btn" id="chat" href="${esc(O.groupChat)}" target="_blank" rel="noopener">Join the WhatsApp group</a>
+      <p class="small">If the link won't open, email <a href="mailto:kaylabundymanagement@gmail.com">kaylabundymanagement@gmail.com</a> and we'll add you.</p>
+      <p style="margin-top:26px">We start together on January 1.</p>`;
+    $("chat").onclick = () => T.step("join_chat", null, true);
+    window.scrollTo(0, 0); $("ok").focus({ preventScroll: true });
+  }
+})();
+</script>
+</body>
+</html>
