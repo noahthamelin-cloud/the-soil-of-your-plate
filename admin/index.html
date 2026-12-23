@@ -220,6 +220,9 @@ const pkg = l => {
   const total = plan ? (t.planPay || 0) * (t.planCount || 3) : t.price, got = plan ? (t.planPay || 0) * pays : t.price;
   return { t, plan, pays, total, got, due: total - got, est, label: t.label + (plan ? ` plan (${pays} of ${t.planCount || 3})` : "") };
 };
+/* Christmas email: first name as the subject, one question, nothing after it. Never mentions her quiz answers. */
+const firstName = l => String(l.name||"").trim().split(" ")[0];
+const emailText = l => `Hey ${firstName(l) || "love"}, it's Kayla.\n\nI wanted to say thank you for ${isApp(l) ? "applying for the 40-Day Family Table" : "taking my quiz"}.\n\nDo you need any help eating biblically over Christmas?`;
 const followText = l => FIRST.replace("{name}", String(l.name||"").trim().split(" ")[0] || "love");
 const ev = l => l.events || {};
 const tracked = l => l.created_at >= TRACK_FROM;
@@ -424,7 +427,7 @@ const fmt = iso => { const d = new Date(iso); return d.toLocaleDateString(undefi
 const wa = n => "https://wa.me/" + String(n||"").replace(/\D/g, "");
 const VIA = [["text","Text"],["email","Email"],["whatsapp","WhatsApp"],["instagram","Instagram"],["call","Call"]];
 const viaText = l => (l.followed_via || []).map(v => (VIA.find(x => x[0] === v) || [v, v])[1]).join(", ");
-const mail = (to, t) => "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Your quiz result") + "&body=" + encodeURIComponent(t);
+const mail = (l, t) => "mailto:" + encodeURIComponent(l.email) + "?subject=" + encodeURIComponent(firstName(l) || "Merry Christmas") + "&body=" + encodeURIComponent(t.replace(/\n/g, "\r\n"));
 /* ---------- Text list: everyone with a phone number who hasn't paid, one tap each. Change ROUND when a new text campaign starts and the ticks reset. ---------- */
 const ROUND = "xmas-2026";
 const phoneKey = l => { const d = String(l.whatsapp || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-10) : ""; };
@@ -634,7 +637,7 @@ function openLead(id){
       </div>
       <div class="acts">
         ${l.instagram ? `<a class="btn sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Message on Instagram</a>` : ""}
-        ${l.email ? `<a class="btn ${l.instagram ? "ghost " : ""}sm" href="mailto:${esc(l.email)}?subject=${encodeURIComponent("Your Biblical Eating starting point")}&body=${encodeURIComponent(`Hi ${l.name}, Kayla here. I saw your result (${l.pattern_label||""}) and wanted to reach out.`)}">Email</a>` : ""}
+        ${l.email ? `<a class="btn ${l.instagram ? "ghost " : ""}sm" href="${esc(mail(l, emailText(l)))}">Email</a>` : ""}
         <button class="btn ghost sm" id="copylead">Copy summary</button>
         <button class="btn ${ev(l).paid ? "ghost " : ""}sm" id="paidlead">${ev(l).paid ? "Undo paid" : "Mark as paid"}</button>
         <button class="btn sm del" id="dellead">Delete lead</button>
@@ -649,11 +652,12 @@ function openLead(id){
       <div class="furow">${l.followed_at ? `<span class="chip fu">\u2713 Followed up ${esc(fmt(l.followed_at))}</span><button class="btn ghost sm" id="followlead">Undo</button>` : `<button class="btn sm" id="followlead">Mark as followed up</button>`}</div>
       <p class="vialbl">How did you reach her?</p>
       <div class="via">${VIA.map(([k, t]) => `<label><input type="checkbox" data-via="${k}" ${(l.followed_via || []).includes(k) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><h3 style="margin-top:14px">1. Send this first</h3><p class="fsub">Christmas follow-up. Same message for everyone.</p><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
-      <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.whatsapp ? `<a class="btn sm" href="${sms(l.whatsapp, followText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, followText(l))}">Email her</a>` : ""}${l.whatsapp ? `<a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Instagram DM</a>` : ""}</div>
+      <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.whatsapp ? `<a class="btn sm" href="${sms(l.whatsapp, followText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l, emailText(l))}">Email her</a>` : ""}${l.whatsapp ? `<a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Instagram DM</a>` : ""}</div>
+      ${l.email ? `<p class="fsub" style="margin-top:12px">Email her sends this instead:</p><p class="fmsg" id="femail" style="white-space:pre-line">${esc(emailText(l))}</p>` : ""}
       <h3 style="margin-top:14px">2. When she replies, send this</h3><p class="fmsg" id="fmsg2">${esc(secondText(l))}</p>
-      <div class="acts"><button class="btn sm" id="copyf2">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, secondText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, secondText(l))}">Email her</a>` : ""}</div>
+      <div class="acts"><button class="btn sm" id="copyf2">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, secondText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l, secondText(l))}">Email her</a>` : ""}</div>
       <h3 style="margin-top:14px">3. When she says yes, send this</h3><p class="fmsg" id="fmsg3">${esc(thirdText(l))}</p>
-      <div class="acts"><button class="btn sm" id="copyf3">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, thirdText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, thirdText(l))}">Email her</a>` : ""}</div>` : ""}
+      <div class="acts"><button class="btn sm" id="copyf3">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, thirdText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l, thirdText(l))}">Email her</a>` : ""}</div>` : ""}
     </section>
     ${scores.length ? `<section><h3>Scores</h3>${scores.map(([k,v]) => `<div class="meter"><div class="row"><b>${esc(k)}</b><span>${v}/100</span></div><div class="track ${v<40?"low":""}"><i style="width:${Math.max(v,3)}%"></i></div></div>`).join("")}</section>` : ""}
     ${(l.actions||[]).length ? `<section><h3>Steps she was given this week</h3><ol class="todo">${l.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ol></section>` : ""}
