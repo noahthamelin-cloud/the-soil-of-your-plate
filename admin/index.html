@@ -159,16 +159,8 @@ let session = null, data = { coach:null, leads:[] }, view = { q:"", assessment:"
 /* Click-through tracking (mark function) started with the Nov 27 update. Older leads have no click record. */
 const TRACK_FROM = "2026-11-27T13:00:00Z";
 const SOIL_KEY = { "The path":"path", "Rocky ground":"rocky", "Thorns":"thorns", "Good soil":"good" };
-/* Follow-up messages for women who finished the quiz but didn't reach checkout. Written as Kayla, personally. No quiz labels. {name} is replaced. */
-const FOLLOW = {
-  fit: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I just saw your application for the 40-Day Family Table and I\u2019d love to have your family in the founding group. Do you have any questions before you save your seat?",
-  notfit: "Hey {name}! It\u2019s Kayla \ud83e\udd0d Thank you so much for applying for the 40-Day Family Table. I\u2019ll make sure you\u2019re one of the first to know when the next group opens. What would make the timing work better for you?",
-  /* quiz leads: start a conversation, no link, no pitch. One easy question about her. */
-  rocky: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw your quiz come through. Starting strong and then life getting in the way is the thing I hear most, so you\u2019re in good company. What usually knocks you off track?",
-  thorns: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw your quiz come through. No time, a tight budget and a picky family is basically every mom I talk to. Which one is the hardest at your house right now?",
-  path: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw your quiz come through and I\u2019m so glad you took it. What made you curious about eating God\u2019s way?",
-  good: "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw your quiz come through. You\u2019re already doing so much right! What\u2019s the one thing you\u2019d still love to change at your table?"
-};
+/* First message to every lead (Christmas follow-up, Dec 23). Same text for quiz leads, applications and anyone who reached checkout. {name} is replaced. */
+const FIRST = "Hey {name}! Are you planning to eat biblically for the upcoming holidays?";
 /* Step 2, once she replies: keep the conversation going and ask permission before offering anything. */
 const SECOND = {
   rocky: "That makes so much sense, and it\u2019s not a willpower thing. It\u2019s almost always a plan thing. Can I send you what I\u2019d start with if I were in your shoes?",
@@ -184,7 +176,7 @@ const THIRD = {
   fit: "Here you go \ud83e\udd0d quiz.kaylabundy.com/family-table#join I can\u2019t wait to have your family at the table on January 1. Any questions at all, just message me here.",
   notfit: "Here it is \ud83e\udd0d My Eat Like the Bible ebook is the easiest place to start: https://kayla-bundy.vercel.app/eat-like-the-bible And if you want the full framework, the Masterclass Bundle includes it: https://buy.stripe.com/7sY7sK59TfhP2py5oO9AA04 Want me to check in with you next week?"
 };
-const stepKey = l => isApp(l) ? (l.pattern === "fit" ? "fit" : "notfit") : (FOLLOW[l.pattern] ? l.pattern : (SOIL_KEY[l.pattern_label] || "rocky"));
+const stepKey = l => isApp(l) ? (l.pattern === "fit" ? "fit" : "notfit") : (SECOND[l.pattern] ? l.pattern : (SOIL_KEY[l.pattern_label] || "rocky"));
 const secondText = l => SECOND[stepKey(l)] || SECOND.rocky;
 const thirdText = l => THIRD[isApp(l) ? stepKey(l) : "quiz"];
 /* ---------- Package and cash collected (prices from /assets/kayla/offer.js) ---------- */
@@ -205,7 +197,7 @@ const pkg = l => {
   const total = plan ? (t.planPay || 0) * (t.planCount || 3) : t.price, got = plan ? (t.planPay || 0) * pays : t.price;
   return { t, plan, pays, total, got, due: total - got, est, label: t.label + (plan ? ` plan (${pays} of ${t.planCount || 3})` : "") };
 };
-const followText = l => (ev(l).checkout_click && !ev(l).paid ? "Hey {name}! It\u2019s Kayla \ud83e\udd0d I saw you were about to save your family\u2019s seat for the 40-Day Family Table. Did something get in the way, or is there a question I can answer for you?" : FOLLOW[l.pattern] || FOLLOW[SOIL_KEY[l.pattern_label]] || FOLLOW.rocky).replace("{name}", String(l.name||"").trim().split(" ")[0] || "love");
+const followText = l => FIRST.replace("{name}", String(l.name||"").trim().split(" ")[0] || "love");
 const ev = l => l.events || {};
 const tracked = l => l.created_at >= TRACK_FROM;
 /* Dec 22: a lead who reached checkout but didn't pay still needs a follow-up, so "followed" wins over "checkout" */
@@ -589,7 +581,7 @@ function openLead(id){
       ${stage(l) !== "paid" ? `<h3 style="margin-top:14px">Follow-up message</h3>
       <div class="furow">${l.followed_at ? `<span class="chip fu">\u2713 Followed up ${esc(fmt(l.followed_at))}</span><button class="btn ghost sm" id="followlead">Undo</button>` : `<button class="btn sm" id="followlead">Mark as followed up</button>`}</div>
       <p class="vialbl">How did you reach her?</p>
-      <div class="via">${VIA.map(([k, t]) => `<label><input type="checkbox" data-via="${k}" ${(l.followed_via || []).includes(k) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><h3 style="margin-top:14px">1. Send this first</h3><p class="fsub">Just start a conversation. No link yet.</p><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
+      <div class="via">${VIA.map(([k, t]) => `<label><input type="checkbox" data-via="${k}" ${(l.followed_via || []).includes(k) ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><h3 style="margin-top:14px">1. Send this first</h3><p class="fsub">Christmas follow-up. Same message for everyone.</p><p class="fmsg" id="fmsg">${esc(followText(l))}</p>
       <div class="acts"><button class="btn sm" id="copyf">Copy message</button>${l.whatsapp ? `<a class="btn sm" href="${sms(l.whatsapp, followText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, followText(l))}">Email her</a>` : ""}${l.whatsapp ? `<a class="btn ghost sm" href="${wa(l.whatsapp)}?text=${encodeURIComponent(followText(l))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.instagram ? `<a class="btn ghost sm" href="https://ig.me/m/${esc(l.instagram)}" target="_blank" rel="noopener">Instagram DM</a>` : ""}</div>
       <h3 style="margin-top:14px">2. When she replies, send this</h3><p class="fmsg" id="fmsg2">${esc(secondText(l))}</p>
       <div class="acts"><button class="btn sm" id="copyf2">Copy message</button>${l.whatsapp ? `<a class="btn ghost sm" href="${sms(l.whatsapp, secondText(l))}">Text her</a>` : ""}${l.email ? `<a class="btn ghost sm" href="${mail(l.email, secondText(l))}">Email her</a>` : ""}</div>
