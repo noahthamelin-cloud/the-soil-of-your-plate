@@ -10,6 +10,11 @@
   from = "/admin"
   to = "/admin/index.html"
   status = 200
+# Short link for the free guide (used in follow-up texts)
+[[redirects]]
+  from = "/guide"
+  to = "/assets/pdfs/Biblical-Eating-Foundation-Guide.pdf"
+  status = 302
 [[redirects]]
   from = "/*"
   to = "/index.html"

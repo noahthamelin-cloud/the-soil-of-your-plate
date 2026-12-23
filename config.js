@@ -101,7 +101,7 @@ window.ICA = {
       introGetsLabel: "In 2 minutes you’ll get",
       introGets: ["The real reason eating well hasn’t stuck in your home (it’s not willpower)", "One simple thing you can do today", "My free Biblical Eating Foundation Guide"],
       startButton: "Start the quiz",
-      lede: "In the parable of the sower, the seed never changes. The soil does. Seven quick questions show where your plate is right now, and exactly where to start in my free Biblical Eating Foundation Guide.",
+      lede: "In the parable of the sower, the seed never changes. The soil does. Eight quick questions show where your plate is right now, and exactly where to start in my free Biblical Eating Foundation Guide.",
       minutes: "About 2 minutes",
       privacy: "A reflection tool, not medical advice.",
 
@@ -237,7 +237,14 @@ window.ICA = {
           opts: [["Honestly, I’m just curious.", "path"],
                  ["To finally feel as good as I’m working for.", "rocky"],
                  ["To stop feeling overwhelmed and have peace with food.", "thorns"],
-                 ["A body I’m proud of, and a family that eats this way because I showed them how freeing it is.", "good"]] }
+                 ["A body I’m proud of, and a family that eats this way because I showed them how freeing it is.", "good"]] },
+        /* Qualifier (Dec 13): yes / no, not scored. A "No" hides the 40 days on her page (result, guide and smaller products only). */
+        { type: "choice", key: "invest", part: "One last thing", q: "Are you willing to invest in yourself to fix this?",
+          qBy: { path: "Are you willing to invest in yourself to fix this?",
+                 rocky: "Are you willing to invest in yourself to fix this for good?",
+                 thorns: "Are you willing to invest in yourself to fix this?",
+                 good: "Would you be willing to invest in you and your family’s health to bring your table closer to God?" },
+          opts: [["Yes", "yes"], ["No", "no"]] }
       ],
 
       results: {

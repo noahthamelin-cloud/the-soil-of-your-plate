@@ -519,7 +519,7 @@ function scaleHtml(q, cur, extra){
 /* Shuffled answer order (assessment option `shuffle: true`). Made once per attempt and saved, so Back and resume keep the same order. Answers always store the original option index. */
 function optOrder(q){
   const idx = q.opts.map((_,k) => k);
-  if (!A.shuffle || q.type === "branch") return idx;
+  if (!A.shuffle || q.type === "branch" || q.type === "choice") return idx;
   state.order = state.order || {};
   if (!state.order[q.i] || state.order[q.i].length !== idx.length){
     for (let k = idx.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
@@ -530,8 +530,8 @@ function optOrder(q){
 function renderQuestion(){
   const i = state.step, q = Q()[i], a = state.answers[q.i], total = state.branch ? N() : countEstimate();
   let body = "";
-  if (q.type === "scenario" || q.type === "branch"){
-    body = `<p class="hint">${esc(q.hint || A.scenarioHint || "")}</p><div class="opts">` +
+  if (q.type === "scenario" || q.type === "branch" || q.type === "choice"){
+    body = `<p class="hint">${esc(q.type === "choice" ? (q.hint || "") : (q.hint || A.scenarioHint || ""))}</p><div class="opts">` +
       optOrder(q).map(k => `<button class="opt" data-v="${k}" aria-pressed="${a===k}">${esc(q.opts[k][0])}</button>`).join("") + `</div>`;
   } else if (q.type === "scale"){
     const ends = q.ends || A.scaleEnds || ["Low","High"];
@@ -548,7 +548,7 @@ function renderQuestion(){
     ${ART.furrow ? furrowHtml(i, total) : `<div class="track"><div class="fill" style="width:${Math.round(i/total*100)}%"></div></div>`}
   </div></div>
   ${(PH.questions||[])[i % Math.max(1,(PH.questions||[]).length)] ? `<div class="wrap"><div class="kq">${kimg(PH.questions[i % PH.questions.length], "", "Kayla Bundy in her kitchen", true)}</div></div>` : ""}
-  <div class="wrap q"><p class="part">${esc(q.part||"")}</p><h2>${esc(q.q)}</h2>${body}</div>`;
+  <div class="wrap q"><p class="part">${esc(q.part||"")}</p><h2>${esc(qText(q))}</h2>${body}</div>`;
   requestAnimationFrame(() => { const f = app.querySelector(".fill"); if (f) f.style.width = Math.round((i+1)/total*98) + "%"; });
   document.getElementById("back").onclick = () => { state.step = i-1; save(); render(); };
   app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
@@ -624,13 +624,17 @@ function actionsFor(s){
   if (nextKey && D[nextKey].action){ const a = pick(D[nextKey].action, s); if (!acts.some(x => x.action === a)) acts.push({ why:`Next: ${D[nextKey].label}`, action:a }); }
   return acts.filter(a => a.action).slice(0,3);
 }
+/* question text: a question with qBy reads differently depending on the soil her earlier answers point to */
+function qText(q){ if (!q.qBy) return q.q; try { return q.qBy[score().pattern] || q.q; } catch(e){ return q.q; } }
+/* the qualifier: "yes", "no" or "" (not answered / no qualifier) */
+function investAnswer(){ const q = A.questions.find(x => x.key === "invest"); if (!q) return ""; const a = state.answers[A.questions.indexOf(q)]; return a === undefined ? "" : q.opts[a][1]; }
 function readableAnswers(){
   return Q().map((q,i) => {
     const a = state.answers[q.i]; let out;
-    if (q.type === "scenario" || q.type === "branch") out = a === undefined ? null : q.opts[a][0];
+    if (q.type === "scenario" || q.type === "branch" || q.type === "choice") out = a === undefined ? null : q.opts[a][0];
     else if (q.type === "scale") out = a ?? null;
     else { out = {}; Object.entries(a||{}).forEach(([k,v]) => out[A.dimensions[k].label] = v); }
-    return { n:i+1, part:q.part||"", question:q.q, answer:out };
+    return { n:i+1, part:q.part||"", question:qText(q), answer:out };
   });
 }
 
@@ -695,7 +699,7 @@ async function submit(data){
     scores: s.dims, picks: s.picks, lowest: s.low, overall: s.overall, branch: s.branch,
     answers: readableAnswers(),
     actions: actionsFor(s).map(a => a.action),
-    meta: { ref: document.referrer || "", src: source().src || "", campaign: source().campaign || "", ua: navigator.userAgent, page: location.href }
+    meta: { ref: document.referrer || "", src: source().src || "", campaign: source().campaign || "", ua: navigator.userAgent, page: location.href, invest: investAnswer() }
   };
   try {
     const r = await fetch("/.netlify/functions/submit", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) });
@@ -823,7 +827,7 @@ function renderStepResults(s, P, R, L){
   if (cta0.url && !/^PASTE_/.test(cta0.url) && !new URLSearchParams(location.search).has("stay")) {
     T.step("results_view", { r: s.pattern, src: source().src || "", lay: "page" }, true);
     app.innerHTML = `<div class="wrap" style="padding:80px 0;text-align:center"><p class="k">Your result is ready</p><h2 style="font-family:var(--serif);font-style:italic;font-weight:400">Opening your page…</h2></div>`;
-    setTimeout(() => location.replace(ctaHref(cta0.url, s.pattern) + (/[?]/.test(ctaHref(cta0.url, s.pattern)) ? "&" : "?") + "from=quiz"), 350);
+    setTimeout(() => location.replace(ctaHref(cta0.url, s.pattern) + (/[?]/.test(ctaHref(cta0.url, s.pattern)) ? "&" : "?") + "from=quiz" + (investAnswer() === "no" ? "&inv=0" : "")), 350);
     return;
   }
   const X = P.r2 || {}, RR = R.r2 || {}, pdf = fileUrl(P.pdf || R.pdf);
